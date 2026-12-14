@@ -17,12 +17,20 @@ jobs:
       - name: Prepare a WebView2 test environment
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           if (!(Test-Path "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe")) {
             Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile WebView2Setup.exe
             $sig = Get-AuthenticodeSignature .\WebView2Setup.exe
             if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation') { throw 'Invalid Microsoft signature' }
-            Start-Process .\WebView2Setup.exe -ArgumentList '/silent','/install' -Wait
+            $install=Start-Process .\WebView2Setup.exe -ArgumentList '/silent','/install' -Wait -PassThru
+            Write-Host "Runtime setup exit code" $install.ExitCode
           }
+          $folders = @("${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application", "$env:LOCALAPPDATA\Microsoft\EdgeWebView\Application")
+          $engines = $folders | ForEach-Object {Get-Item "$_\*\msedgewebview2.exe" -ErrorAction SilentlyContinue}
+          if (!$engines) {throw 'Microsoft WebView2 setup did not supply the runtime'}
+          $engine = @($engines)[-1]
+          Write-Host 'Test runtime' $engine.VersionInfo.ProductVersion
+          "TEST_ENGINE=$($engine.DirectoryName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           npm install --ignore-scripts --no-fund --no-audit playwright-core@1.55.1
       - name: Launch the EXE and test the demo and output window
         shell: pwsh
@@ -30,14 +38,41 @@ jobs:
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333 --use-angle=swiftshader --enable-unsafe-swiftshader'
           $app = Start-Process '.\Portable test\FaceCapt\FaceCapt.exe' -PassThru
           try {
+            Start-Sleep -Seconds 7
+            $app.Refresh()
+            Write-Host 'FaceCapt runtime state' $app.HasExited $app.ExitCode $app.MainWindowTitle
+            Write-Host 'FaceCapt profile created' (Test-Path "$env:LOCALAPPDATA\FaceCapt\WebView2")
+            Write-Host 'Engine processes' (@(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count)
+            if ($app.HasExited -and $app.ExitCode -eq 0) {
+              Write-Host 'Retrying with the installed runtime path explicitly specified on this test runner'
+              $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER=$env:TEST_ENGINE
+              $env:WEBVIEW2_USER_DATA_FOLDER="$env:RUNNER_TEMP\DeniaWebView"
+              $app=Start-Process '.\Portable test\FaceCapt\FaceCapt.exe' -PassThru
+              Start-Sleep -Seconds 5
+              $app.Refresh()
+              Write-Host 'Second runtime state' $app.HasExited $app.ExitCode $app.MainWindowTitle
+            }
+            if ($app.HasExited) { throw "FaceCapt exited. Code $($app.ExitCode)" }
+            try {
+            Add-Type -AssemblyName UIAutomationClient
+            $win = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+            if ($win) {
+              $tree=$win.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+              $tree | Select-Object -First 10 | ForEach-Object {Write-Host 'Window element' $_.Current.Name}
+            }
+            } catch { Write-Host 'Accessibility tree not available in this session' }
             @'
             const {chromium} = require('playwright-core');
             const assert = require('node:assert/strict');
             (async () => {
               let browser;
-              for (let i=0; i<45 && !browser; i++) {
+              for (let i=0; i<15 && !browser; i++) {
                 await new Promise(r=>setTimeout(r,1000));
-                browser=await chromium.connectOverCDP('http://127.0.0.1:9333',{timeout:2500}).catch(()=>null);
+                try {
+                  const info=await (await fetch('http://127.0.0.1:9333/json/version')).json();
+                  console.log('Engine',info.Browser);
+                  browser=await chromium.connectOverCDP(info.webSocketDebuggerUrl,{timeout:5000});
+                } catch(e) { if(i===0||i===14) console.log('Connection error',e.message,e.cause?.message); }
               }
               assert.ok(browser,'WebView2 did not start');
               const ctx=browser.contexts()[0];
@@ -46,6 +81,7 @@ jobs:
               page.on('pageerror',e=>console.error(e.message));
               await page.waitForURL('https://facecapt.invalid/index.html');
               console.log('Native WebView2 loaded', page.url());
+              console.log('Initial UI', await page.locator('body').innerText({timeout:10000}).then(t=>t.slice(0,170)));
               await page.locator('#capture:enabled').waitFor();
               await page.locator('#demo').click();
               await page.waitForFunction(()=>Number(document.getElementById('timeline').value)>1);
