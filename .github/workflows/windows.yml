@@ -50,9 +50,32 @@ jobs:
           }
           function Invoke-FaceCaptButton([string]$label) {
             $button=Find-FaceCaptControl $label
-            $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-            Write-Host "Invoked $label"
-            Start-Sleep -Seconds 2
+            $condition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$label)
+            foreach ($target in $win.FindAll($scope,$condition)) {
+              Write-Host "Control $label" $target.Current.ControlType.ProgrammaticName
+              $pattern=$null
+              if ($target.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)) {
+                $pattern.Invoke()
+              } elseif ($target.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern,[ref]$pattern)) {
+                $pattern.Expand()
+              } elseif ($target.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern,[ref]$pattern)) {
+                $pattern.Toggle()
+              } else {
+                Write-Host ($target.GetSupportedPatterns().ProgrammaticName -join ', ')
+                continue
+              }
+              Write-Host "Invoked $label"
+              Start-Sleep -Seconds 2
+              return
+            }
+            if ($label -eq '会议') {
+              Add-Type -AssemblyName System.Windows.Forms
+              $button.SetFocus()
+              [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+              Start-Sleep -Seconds 2
+              return
+            }
+            throw "No accessible action for $label"
           }
           function Show-FaceCaptControls {
             $items=$win.FindAll($scope,$any)
