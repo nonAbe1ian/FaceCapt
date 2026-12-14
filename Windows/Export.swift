@@ -21,7 +21,7 @@ import Foundation
             ["title":g.title, "axes":g.channels.map(key)]
         }
         let demo = Demo.sequence().map { p in axes.map { Float(p[$0]) } }
-        let config:[String:Any] = ["keys":axes.map(key),"names":names,"rest":pose(Pose()),
+        let config:[String:Any] = ["aliases":Axis.externalBindings.mapValues{[key($0.0),$0.1]},"keys":axes.map(key),"names":names,"rest":pose(Pose()),
             "moods":moods,"groups":groups,"rig":rig,"gravity":Strand.gravity,
             "frames":demo,"fps":Demo.framesPerSecond]
         let data = try JSONSerialization.data(withJSONObject:config,options:[.sortedKeys])

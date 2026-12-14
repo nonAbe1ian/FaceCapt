@@ -239,7 +239,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,LPWSTR cmd,int show) {
     wc.hIcon=LoadIconW(module,MAKEINTRESOURCEW(1));
     wc.hCursor=LoadCursorW(NULL,IDC_ARROW);
     wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);
-    if (!RegisterClassW(&wc) || !createWindow(&mainWin,L"FaceCapt  ·  达妮娅",1110,778)) return 1;
+    if (!RegisterClassW(&wc) || !createWindow(&mainWin,L"FaceCapt",1110,778)) return 1;
     ShowWindow(mainWin.hwnd,show);
     HMODULE loader=LoadLibraryExW(loaderPath,NULL,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
     typedef HRESULT (WINAPI *CreateFn)(PCWSTR,PCWSTR,ICoreWebView2EnvironmentOptions*,ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler*);

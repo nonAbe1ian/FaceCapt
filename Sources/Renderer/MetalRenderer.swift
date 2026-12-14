@@ -38,7 +38,9 @@ public final class MetalRenderer {
     public var layerNames:[String] { model.names }
     let model: DeniaModel
     private let queue: MTLCommandQueue
-    private let pipeline: MTLRenderPipelineState
+    private let pipelines:[MTLRenderPipelineState]
+    public var mappedParameterCount:Int {model.mappedCount}
+    private let box:SIMD4<Float>
     private let writeMask, testMask: MTLDepthStencilState
     private let atlas: [MTLTexture]
     private let indices, texcoords: MTLBuffer
@@ -62,9 +64,11 @@ public final class MetalRenderer {
             return v;
         }
         fragment half4 paint(Sample f [[stage_in]], texture2d<half> atlas [[texture(0)]],
-                             constant float& opacity [[buffer(0)]]) {
+                             constant float4* tone [[buffer(0)]]) {
             constexpr sampler ink(filter::linear, address::clamp_to_edge);
-            half4 rgba = atlas.sample(ink,f.uv) * half(opacity);
+            half4 rgba = atlas.sample(ink,f.uv) * half(tone[0].w);
+            rgba.rgb *= half3(tone[0].xyz);
+            rgba.rgb += (rgba.a-rgba.rgb)*half3(tone[1].xyz);
             if (rgba.a < half(0.00195h)) discard_fragment();
             return rgba;
         }
@@ -86,7 +90,16 @@ public final class MetalRenderer {
         color.sourceRGBBlendFactor = .one; color.sourceAlphaBlendFactor = .one
         color.destinationRGBBlendFactor = .oneMinusSourceAlpha
         color.destinationAlphaBlendFactor = .oneMinusSourceAlpha
-        pipeline=try gpu.makeRenderPipelineState(descriptor:ps)
+        var states=[try gpu.makeRenderPipelineState(descriptor:ps)]
+        color.destinationRGBBlendFactor = .one
+        color.sourceAlphaBlendFactor = .zero; color.destinationAlphaBlendFactor = .one
+        states.append(try gpu.makeRenderPipelineState(descriptor:ps))
+        color.sourceRGBBlendFactor = .destinationColor
+        color.destinationRGBBlendFactor = .oneMinusSourceAlpha
+        states.append(try gpu.makeRenderPipelineState(descriptor:ps))
+        color.writeMask=[]
+        states.append(try gpu.makeRenderPipelineState(descriptor:ps))
+        pipelines=states
         func mask(_ writing:Bool) throws -> MTLDepthStencilState {
             let state=MTLDepthStencilDescriptor(), face=MTLStencilDescriptor()
             face.stencilCompareFunction = writing ? .always:.equal
@@ -97,12 +110,12 @@ public final class MetalRenderer {
             return value
         }
         writeMask=try mask(true); testMask=try mask(false)
-        let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:2048,height:2048,mipmapped:false)
-        spec.storageMode = .shared; spec.usage = .shaderRead
         atlas=try rig.textureURLs.indices.map { page in
-            guard let tex=gpu.makeTexture(descriptor:spec) else { throw FaceError.renderer }
             let data=try rig.texturePixels(page)
-            tex.replace(region:MTLRegionMake2D(0,0,2048,2048),mipmapLevel:0,withBytes:data.data!,bytesPerRow:data.bytesPerRow)
+            let spec=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba8Unorm,width:data.width,height:data.height,mipmapped:false)
+            spec.storageMode = .shared; spec.usage = .shaderRead
+            guard let tex=gpu.makeTexture(descriptor:spec) else {throw FaceError.renderer}
+            tex.replace(region:MTLRegionMake2D(0,0,data.width,data.height),mipmapLevel:0,withBytes:data.data!,bytesPerRow:data.bytesPerRow)
             return tex
         }
         func buffer(_ length:Int) throws -> MTLBuffer {
@@ -111,17 +124,29 @@ public final class MetalRenderer {
             return b
         }
         let stride=MemoryLayout<csmVector2>.stride
-        indices=try buffer(rig.totalIndices*2)
+        indices=try buffer(rig.totalIndices*4)
         texcoords=try buffer(rig.totalVertices*stride)
         vertices=try (0..<2).map { _ in try buffer(rig.totalVertices*stride) }
-        let idx=indices.contents().assumingMemoryBound(to:UInt16.self)
-        for i in 0..<rig.count {
-            let source=csmGetDrawableIndices(rig.handle)[i]!
-            let base=UInt16(rig.vStarts[i])
-            for j in 0..<rig.indexCounts[i] { idx[rig.iStarts[i]+j]=base+source[j] }
-            texcoords.contents().advanced(by:rig.vStarts[i]*stride).copyMemory(
-                from:csmGetDrawableVertexUvs(rig.handle)[i]!,byteCount:rig.vertexCounts[i]*stride)
+        let idx=indices.contents().assumingMemoryBound(to:UInt32.self)
+        var x0=Float.infinity, y0=Float.infinity, x1 = -Float.infinity, y1 = -Float.infinity
+        for i in 0..<rig.count where rig.indexCounts[i]>0 {
+            guard let source=csmGetDrawableIndices(rig.handle)[i],
+                  let uv=csmGetDrawableVertexUvs(rig.handle)[i],
+                  let points=csmGetDrawableVertexPositions(rig.handle)[i] else {throw FaceError.malformed}
+            for j in 0..<rig.indexCounts[i] {
+                guard Int(source[j])<rig.vertexCounts[i] else {throw FaceError.malformed}
+                idx[rig.iStarts[i]+j]=UInt32(rig.vStarts[i])+UInt32(source[j])
+            }
+            if csmGetDrawableOpacities(rig.handle)[i]>0.002 {
+                for j in 0..<rig.vertexCounts[i] {
+                    let p=points[j]
+                    x0=min(x0,p.X);x1=max(x1,p.X);y0=min(y0,p.Y);y1=max(y1,p.Y)
+                }
+            }
+            texcoords.contents().advanced(by:rig.vStarts[i]*stride).copyMemory(from:uv,byteCount:rig.vertexCounts[i]*stride)
         }
+        guard x1>x0,y1>y0,(x1-x0).isFinite,(y1-y0).isFinite else {throw FaceError.model}
+        box=SIMD4((x0+x1)*0.5,y1,x1-x0,y1-y0)
     }
 
     private func descriptor(for target:MTLTexture, clear:MTLClearColor) throws -> MTLRenderPassDescriptor {
@@ -179,41 +204,61 @@ public final class MetalRenderer {
         frame &+= 1
         let verts=csmGetDrawableVertexPositions(model.handle)!
         let stride=MemoryLayout<csmVector2>.stride
-        for i in 0..<model.count {
+        for i in 0..<model.count where model.indexCounts[i]>0 {
             xyz.contents().advanced(by:model.vStarts[i]*stride)
                 .copyMemory(from:verts[i]!,byteCount:model.vertexCounts[i]*stride)
         }
         var clip=framing.transform(target.width,target.height)
-        draw.setRenderPipelineState(pipeline)
+        if !model.builtin {
+            let w=Float(target.width), h=Float(target.height)
+            let zoom=max(1,framing.scale/(h*(1240/1748)))
+            let top:Float=present==nil ? 0.025:0.10
+            let scale=min((1-top-0.025)*h/box.w,0.96*w/box.z)*zoom
+            clip=Framing(scale:scale,cx:w*0.5-box.x*scale,cy:h*top+box.y*scale).transform(target.width,target.height)
+        }
         draw.setVertexBuffer(xyz,offset:0,index:0)
         draw.setVertexBuffer(texcoords,offset:0,index:1)
         draw.setVertexBytes(&clip,length:MemoryLayout.size(ofValue:clip),index:2)
         var bound = -1
         let opacity=csmGetDrawableOpacities(model.handle)!
-        var masking=false
+        let mul=csmGetDrawableMultiplyColors(model.handle), scr=csmGetDrawableScreenColors(model.handle)
+        var lastPipeline = -1
+        func mesh(_ i:Int,_ alpha:Float,_ style:Int) {
+            guard model.indexCounts[i]>0 else {return}
+            if lastPipeline != style {
+                draw.setRenderPipelineState(pipelines[style]);lastPipeline=style
+            }
+            if model.pages[i] != bound {
+                bound=model.pages[i]; draw.setFragmentTexture(atlas[bound],index:0)
+            }
+            var tone=(SIMD4<Float>(1,1,1,alpha),SIMD4<Float>.zero)
+            if !model.builtin,style != 3,let mul,let scr {
+                tone.0=SIMD4(mul[i].X,mul[i].Y,mul[i].Z,alpha)
+                tone.1=SIMD4(scr[i].X,scr[i].Y,scr[i].Z,0)
+            }
+            draw.setFragmentBytes(&tone,length:MemoryLayout.size(ofValue:tone),index:0)
+            draw.drawIndexedPrimitives(type:.triangle,indexCount:model.indexCounts[i],indexType:.uint32,
+                                       indexBuffer:indices,indexBufferOffset:model.iStarts[i]*4)
+        }
+        // Stencil values belong to a clip group, not a drawable ID. Redraw
+        // the previous group's silhouette to clear it, also for >255 meshes.
+        var active=[Int]()
         for i in model.order {
             var alpha=opacity[i]
-            if let mask=model.masks[i] { alpha *= opacity[mask] }
-            if alpha<0.00195 { continue }
-            if model.pages[i] != bound {
-                bound=model.pages[i]
-                draw.setFragmentTexture(atlas[bound],index:0)
-            }
-            if model.masking.contains(i) {
+            let clips=model.clipGroups[i], flag=model.flags[i]
+            if model.builtin,let mask=clips.first {alpha *= opacity[mask]}
+            if alpha<0.00195 || model.indexCounts[i]==0 {continue}
+            if !clips.isEmpty && active != clips {
                 draw.setDepthStencilState(writeMask)
-                draw.setStencilReferenceValue(UInt32(i+1))
-                masking=true
-            } else if let mask=model.masks[i] {
-                draw.setDepthStencilState(testMask)
-                draw.setStencilReferenceValue(UInt32(mask+1))
-                masking=true
-            } else if masking {
-                draw.setDepthStencilState(nil)
-                masking=false
+                draw.setStencilReferenceValue(0)
+                for m in active {mesh(m,1,3)}
+                draw.setStencilReferenceValue(1)
+                for m in clips {mesh(m,1,3)}
+                active=clips
             }
-            draw.setFragmentBytes(&alpha,length:MemoryLayout<Float>.stride,index:0)
-            draw.drawIndexedPrimitives(type:.triangle,indexCount:model.indexCounts[i],indexType:.uint16,
-                                       indexBuffer:indices,indexBufferOffset:model.iStarts[i]*2)
+            draw.setDepthStencilState(clips.isEmpty ? nil:testMask)
+            if !clips.isEmpty {draw.setStencilReferenceValue(flag & 8 == 0 ? 1:0)}
+            mesh(i,alpha,min(flag & 3,2))
         }
         draw.endEncoding()
         if let present { cmd.present(present) }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:; connect-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>FaceCapt · 达妮娅</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,6 +14,7 @@
   <header>
     <h1><span class="spark">✦</span>FaceCapt</h1>
     <nav>
+      <button data-panel="models" title="导入或切换 Live2D 模型 (Ctrl+O)">模型</button>
       <button data-panel="mood" title="表情预设 (Ctrl+E)"><i data-icon="smile"></i>表情</button>
       <button data-panel="gesture" title="手势与手臂 (Ctrl+G)"><i data-icon="hand"></i>手势</button>
       <button data-panel="meeting" title="会议画面 (Ctrl+Shift+V)"><i data-icon="camera"></i>会议</button>
@@ -24,6 +25,19 @@
   </header>
   <div id="progress" role="status">正在载入达妮娅…</div>
   <div id="notice" role="alert" hidden></div>
+  <section class="pop" id="models" hidden>
+    <h3>角色模型</h3>
+    <select id="modelPick" aria-label="当前模型"><option value="">达妮娅 · 内置</option></select>
+    <p id="modelNote" role="status">内置模型支持全部动作、表情与手势。</p>
+    <input id="modelFolder" type="file" webkitdirectory multiple hidden>
+    <button class="primary wide" id="browseModel" disabled>导入 Live2D 模型文件夹</button>
+    <div id="variantBox" hidden>
+      <select id="variants" aria-label="选择模型清单"></select>
+      <button id="useVariant" class="wide">导入所选模型</button>
+    </div>
+    <p>请选择已解压的可信文件夹。仅在本机读取模型清单、.moc3 与 PNG 贴图，保留原有子目录即可。</p>
+    <button class="wide" id="removeModel" disabled>移除当前模型的本机副本</button>
+  </section>
   <section class="pop" id="mood" hidden>
     <h3>表情预设<button id="natural">恢复自然</button></h3>
     <div id="tiles"></div>
@@ -93,6 +107,6 @@
 <video hidden autoplay muted playsinline></video>
 <script src="character.js"></script><script src="renderer.js"></script>
 <script src="solver.js"></script><script src="motion.js"></script>
-<script src="stars.js"></script><script src="app.js"></script>
+<script src="stars.js"></script><script src="models.js"></script><script src="app.js"></script><script src="library.js"></script>
 </body>
 </html>

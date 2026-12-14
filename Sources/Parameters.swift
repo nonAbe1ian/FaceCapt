@@ -192,3 +192,36 @@ public struct Pose: Sendable {
         }
     }
 }
+
+// Shared by Metal and the generated Windows runtime. Older Cubism exporters
+// spell the same IDs as PARAM_ANGLE_X, PARAM_EYE_L_OPEN, etc.
+extension Axis {
+    static func normalizedID(_ id:String) -> String {
+        id.lowercased().filter{$0 != "_" && $0 != "-" && $0 != " "}
+    }
+    static let externalBindings:[String:(Axis,String)] = {
+        var map=[String:(Axis,String)]()
+        for a in Axis.allCases {
+            let mode:String
+            switch a {
+            case .yaw,.pitch,.roll: mode="angle"
+            case .eyeL,.eyeR: mode="eye"
+            case .open,.purse,.blush: mode="unit"
+            case .form: mode="mouth"
+            default: mode=Axis.hands.contains(a) ? "direct":"signed"
+            }
+            map[normalizedID(a.rawValue)]=(a,mode)
+        }
+        for (suffix,a) in [("X",Axis.yaw),("Y",.pitch),("Z",.roll)] {
+            map[normalizedID("ParamBodyAngle"+suffix)]=(a,"body")
+        }
+        for side in ["l","r"] {
+            map["parameye"+side+"smile"]=(.form,"smile")
+            map["parambrow"+side+"angle"]=(.slant,"signed")
+            map["parambrow"+side+"form"]=(.slant,"signed")
+        }
+        map["parammouthopen"]=(.open,"unit")
+        map["parameyeopen"]=(.eyeL,"both")
+        return map
+    }()
+}

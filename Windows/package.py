@@ -5,7 +5,7 @@ import tempfile
 import zipfile
 from assets import assemble,root,cache
 
-dest=root/'Delivery/FaceCapt-2.2.0-Windows-x64.zip'
+dest=root/'Delivery/FaceCapt-2.3.0-Windows-x64.zip'
 dest.parent.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(dir=cache) as tmp:
     top=cache/tmp

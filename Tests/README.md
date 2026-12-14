@@ -1,4 +1,10 @@
-# FaceCapt 2.2 测试说明
+# FaceCapt 2.3 测试说明
+
+## Live2D 导入
+
+请先运行 ./build.sh 和 ./Windows/build.sh。运行 ./Tools/test-import.sh 可检查 Metal 的绘制、复制、参数变动和异常引用。可在命令后追加其他模型的 .model3.json 路径。Windows 导入测试详见[构建文档](../Windows/README.md)。在第二个参数传入模型目录，可检查额外角色的参数绑定、重载和会议输出同步。测试不会启用摄像头。
+
+下列 JSON 资料为 2.2 系列的基准记录，保留用于回归比较。
 
 ## 表情跟随
 

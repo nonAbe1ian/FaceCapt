@@ -21,6 +21,7 @@ final class Workspace: TopView {
     let signature=Signature()
     let transport=Transport()
     let settings=PhysicsPanel(frame:CGRect(x:0,y:0,width:322,height:353))
+    let models=ActionButton("模型","cube",.secondary,hint:"切换模型或导入 Live2D · ⌘O")
     let motion=ActionButton("","slider.horizontal.3",.stage,hint:"调节物理摆动 · ⌘P")
     let moods=MoodPanel(frame:CGRect(x:0,y:0,width:364,height:466))
     let expression=GestureBadge(mood:true)
@@ -52,7 +53,7 @@ final class Workspace: TopView {
         portrait=Portrait(renderer)
         super.init(frame:CGRect(x:0,y:0,width:1040,height:736))
         wantsLayer=true
-        for view in [sky,portrait,signature,brand,expression,hands,output,motion,zoom,sidebar,controls,transport] as [NSView] { addSubview(view) }
+        for view in [sky,portrait,signature,brand,models,expression,hands,output,motion,zoom,sidebar,controls,transport] as [NSView] { addSubview(view) }
         motion.onPress={ [weak self] in self?.showPhysics() }
         let vc=NSViewController()
         vc.view=settings
@@ -118,7 +119,9 @@ final class Workspace: TopView {
         let length=min(398,max(270,w-256))
         transport.frame=CGRect(x:w-23-length,y:h-71,width:length,height:44)
         brand.frame=CGRect(x:28,y:39,width:125,height:32)
-        let compact=w<593,span:CGFloat=compact ? 44:80
+        let compact=w<658,span:CGFloat=compact ? 44:80
+        models.frame=CGRect(x:w-265-span*2-74,y:27,width:65,height:35)
+        brand.isHidden=isolated || w<580
         hands.compact=compact;expression.compact=compact
         hands.frame=CGRect(x:w-265-span,y:27,width:span-9,height:35)
         expression.frame=CGRect(x:w-265-span*2,y:27,width:span-9,height:35)

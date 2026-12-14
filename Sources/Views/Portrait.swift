@@ -6,7 +6,7 @@ import MetalKit
 
 /// MTKView stays paused. AppKit coalesces on-demand updates with the window.
 final class Portrait:MTKView, MTKViewDelegate {
-    let engine:MetalRenderer
+    var engine:MetalRenderer {didSet {device=engine.device;needsDisplay=true}}
     var pose=Pose() { didSet { needsDisplay=true } }
     var zoom:Float=1 { didSet { needsDisplay=true } }
     var failure: ((Error)->Void)?

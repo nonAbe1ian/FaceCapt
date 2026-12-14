@@ -1,15 +1,25 @@
 # FaceCapt · 达妮娅
 
-用普通摄像头驱动达妮娅的转头、视线、口型、表情和手臂。识别在本机运行，模型已随包提供，不录音、不上传相机画面。
+用普通摄像头驱动达妮娅或导入的 Live2D 角色，转头、眨眼和口型随你变化。识别在本机运行，模型已随包提供，不录音、不上传相机画面。
 
 | 系统 | 下载便携包 | 解压后启动 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [Windows 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.2.0/FaceCapt-2.2.0-Windows-x64.zip) | 选择「全部解压」，保留 Runtime 文件夹，双击 FaceCapt.exe |
-| macOS 14 起，Apple 芯片 | [Mac 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.2.0/FaceCapt-2.2.0-macOS-arm64.zip) | 将 FaceCapt.app 拖到「应用程序」后打开 |
+| Windows 10 / 11 x64 | [Windows 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.0/FaceCapt-2.3.0-Windows-x64.zip) | 选择「全部解压」，保留 Runtime 文件夹，双击 FaceCapt.exe |
+| macOS 14 起，Apple 芯片 | [Mac 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.0/FaceCapt-2.3.0-macOS-arm64.zip) | 将 FaceCapt.app 拖到「应用程序」后打开 |
 
-[下载 2.2.0 完整源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.2.0/FaceCapt-2.2.0-Source.zip) · [从源码构建](#从源码构建) · [全部版本与校验值](https://github.com/nonAbe1ian/FaceCapt/releases) · [FaceCapt 项目](https://github.com/users/nonAbe1ian/projects/1)
+[下载 2.3.0 完整源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.0/FaceCapt-2.3.0-Source.zip) · [从源码构建](#从源码构建) · [全部版本与校验值](https://github.com/nonAbe1ian/FaceCapt/releases) · [FaceCapt 项目](https://github.com/users/nonAbe1ian/projects/1)
 
-![在动作演示中叠加大笑表情](FaceCapt.png)
+![模型导入入口和内置角色](FaceCapt.png)
+
+## 导入 Live2D 模型
+
+1. 解压可信来源的模型包，保留 `.model3.json`、它引用的 `.moc3` 和所有 PNG 贴图的相对目录。无需把文件放进 FaceCapt 安装目录。
+2. 在顶部选择「模型 → 导入 Live2D 模型文件夹」。Mac 可按 ⌘O，Windows 可按 Ctrl+O 打开模型菜单。如果文件夹内有多个模型，请选中要使用的清单。
+3. 点「动作演示」检查转头、眼睛与口型，再点「启动面捕」。导入的数据仅保存在本机，重启会恢复上次角色。可以在「模型」里切回达妮娅，或移除自定义模型的本机副本。移除副本不会影响原始文件夹。
+
+两端按 [Cubism 标准参数](https://docs.live2d.com/en/cubism-editor-manual/standard-parameter-list/) 自动适配头部、视线、眉眼、嘴型和身体转动，也会读取 EyeBlink 和 LipSync 组。没有匹配的通道保留模型默认值。面捕可用范围取决于角色绑定。内置手势和发丝摆动需要对应的参数。
+
+支持常见 [Cubism 运行时模型](https://docs.live2d.com/en/cubism-sdk-manual/model/)，最多 16 张 PNG，每张最大 8192 × 8192，合计不超过 100,663,296 像素。支持普通、加色和正片叠底混合，以及多重和反向裁剪。暂不读取旧版 `.moc`、编辑工程 `.cmo3`、自带动作、表情和物理脚本，也不支持需要离屏合成或新版高级混合模式的效果。请使用同一目录或其子目录内的相对引用。
 
 ## 第一次使用
 
@@ -40,10 +50,12 @@ cd FaceCapt
 | 目标 | 从仓库根目录执行 | 产物 |
 | --- | --- | --- |
 | macOS 14+ | `./build.sh` | `FaceCapt.app`，内含 FaceCaptKit.framework |
-| Windows x64 | `./Windows/build.sh` | `Delivery/FaceCapt-2.2.0-Windows-x64.zip` |
-| macOS 便携包 | 编译 Mac 版后运行 `./Tools/Portable/mac.sh` | `Delivery/FaceCapt-2.2.0-macOS-arm64.zip` |
+| Windows x64 | `./Windows/build.sh` | `Delivery/FaceCapt-2.3.0-Windows-x64.zip` |
+| macOS 便携包 | 编译 Mac 版后运行 `./Tools/Portable/mac.sh` | `Delivery/FaceCapt-2.3.0-macOS-arm64.zip` |
 
 Mac 版需要 Apple Command Line Tools，已附 Core ML 模型，可离线编译。Windows 版还需要 Python 3.10+，首次交叉编译会下载并校验 Zig、WebView2 SDK、MediaPipe 和识别模型。Mac 便携包脚本会下载并校验可选的虚拟摄像头组件。两个压缩包都生成后可运行 `./Tools/Portable/checksums.sh`。
+
+运行 `./Tools/test-import.sh` 可检查导入、绘制和恢复。可在命令后附加其他模型的 `.model3.json` 路径。外部测试模型不随仓库发布。
 
 ## 代码导览
 

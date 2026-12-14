@@ -143,3 +143,11 @@ select{appearance:none;width:100%;height:42px;text-overflow:ellipsis;border:1px 
   .pop{position:fixed;top:clamp(14px,3vh,30px);right:12px;width:calc(clamp(317px,31.2vw,366px) - 24px);max-height:calc(100vh - 40px);box-shadow:0 7px 42px #37285f33;border:1px solid #e5e1fc;background:white}
 }
 @media(max-width:890px) and (min-width:761px){.pop{width:276px}}
+#models select{appearance:auto;background:var(--field);padding:9px 10px;border-radius:10px;width:100%;min-width:0}
+#models{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#variants{margin-bottom:10px}
+.signature b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:clamp(95px,16vw,245px)}
+.signature em:empty{display:none}
+@media(max-width:1080px){nav{gap:5px}nav button[data-panel]:not([data-panel=physics]){padding:0 10px}}
+@media(max-width:965px){h1{font-size:0;gap:0}.signature b{max-width:110px}}
+@media(max-width:540px){header{padding:12px;justify-content:center}h1{display:none}nav button[data-panel]:not([data-panel=physics]){padding:0 6px}}

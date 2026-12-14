@@ -251,10 +251,10 @@ $('prev').onclick=()=>{pause(true);seek(index-1);};
 $('next').onclick=()=>{pause(true);seek(index+1);};
 $('timeline').oninput=()=>{pause(true);seek(Number($('timeline').value));};
 
-// Send only 53 pose values and zoom to the character-only window.
+// Share a local model key and pose, never camera pixels.
 function sendOutput(p) {
   if(outputState!=='ready') return;
-  const msg='pose:'+JSON.stringify([config.keys.map(k=>p[k]),zoom]);
+  const msg='pose:'+JSON.stringify([config.keys.map(k=>p[k]),zoom,modelId]);
   if(native) native.postMessage(msg);
   else if(popup && !popup.closed) popup.postMessage(msg,'*');
   else outputEvent('closed');
@@ -295,6 +295,7 @@ document.addEventListener('keydown',e=>{
     if(k==='r' && live()) stop();
     else if(shortcuts[k]) $(shortcuts[k]).click();
     else if(/^\d$/.test(k)) selectMood(Number(k));
+    else if(k==='o')panel('models');
     else if(['p','e','g','v'].includes(k)) panel(({p:'physics',e:'mood',g:'gesture',v:'meeting'})[k]);
     else return;
     e.preventDefault();
@@ -406,13 +407,4 @@ function tick(ms) {
   }
   requestAnimationFrame(tick);
 }
-new ResizeObserver(()=>invalidate()).observe($('portrait'));
-$('portrait').addEventListener('webglcontextlost',e=>{
-  e.preventDefault(); stop(); closeOutput(); location.reload();
-});
-makeRenderer($('portrait')).then(renderer=>{
-  draw=renderer;
-  $('progress').hidden=true;
-  refreshHand();status('待机','摄像头已关闭');
-  listCameras(); requestAnimationFrame(tick);
-}).catch(e=>{ $('progress').textContent=e.message||'无法载入角色，请重新解压。'; });
+new ResizeObserver(()=>invalidate()).observe($('stage'));

@@ -76,6 +76,7 @@ final class Sky:TopView {
 }
 
 final class Signature:TopView {
+    var imported:String? {didSet {needsDisplay=true}}
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
     override func draw(_ dirtyRect:NSRect) {
         let c=NSGraphicsContext.current!.cgContext
@@ -94,6 +95,11 @@ final class Signature:TopView {
         c.closePath(); c.strokePath()
         StageArt.star(c,.zero,9,NSColor.white.cgColor)
         c.restoreGState()
+        if let title=imported {
+            textLine(title,CGRect(x:64,y:y-3,width:max(80,min(255,bounds.width-370)),height:30),20,.semibold,.white,.left)
+            textLine("LIVE2D",CGRect(x:65,y:y+27,width:94,height:16),10,.semibold,.white,.left,spacing:2)
+            return
+        }
         textLine("达妮娅",CGRect(x:64,y:y-3,width:100,height:29),22,.semibold,.white,.left,spacing:2)
         textLine("DENIA",CGRect(x:65,y:y+27,width:64,height:16),10,.semibold,NSColor(0xffffff,0.91),.left,spacing:2)
         textLine("蓝铃午梦",CGRect(x:148,y:y+2,width:112,height:24),12,.medium,NSColor(0xffffff,0.95),.left,spacing:1.3)

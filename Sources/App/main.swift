@@ -45,6 +45,10 @@ final class Application: NSObject, NSApplicationDelegate {
             let item=controls.addItem(withTitle:title,action:selector,keyEquivalent:key)
             item.target=scene
         }
+        action("导入 Live2D 模型文件夹…",#selector(Scene.importModel),"o")
+        action("切换角色…",#selector(Scene.showModels),"")
+        action("恢复内置达妮娅",#selector(Scene.restoreModel),"")
+        controls.addItem(.separator())
         action("启动或停止面捕",#selector(Scene.toggleCapture),"r")
         action("演示动作",#selector(Scene.toggleDemo),"d")
         action("重新校准",#selector(Scene.calibrate),"k")

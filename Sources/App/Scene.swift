@@ -10,6 +10,7 @@ final class Scene: NSObject, NSWindowDelegate, NSMenuItemValidation {
     let workspace:Workspace
     let resources:URL
     private var panel: Inspector { workspace.controls }
+    private var modelURL:URL?
     private var camera:Camera?
     private var animation:Timer?
     private var switchTimer:Timer?
@@ -112,6 +113,10 @@ final class Scene: NSObject, NSWindowDelegate, NSMenuItemValidation {
         workspace.moods.sensitivityChanged={value in defaults.set(value,forKey:"expressionSensitivity")}
         panel.rate=Rate(rawValue:defaults.integer(forKey:"rate")) ?? .balanced
         panel.mirrored=(defaults.object(forKey:"mirror") as? Bool) ?? true
+        workspace.models.onPress={ [weak self] in self?.showModels() }
+        if let saved=defaults.string(forKey:"activeModel"), let url=library.first(where:{$0.deletingLastPathComponent().lastPathComponent==saved}) {
+            do {try useModel(url)} catch {defaults.removeObject(forKey:"activeModel")}
+        }
         updateLenses()
         for event in [AVCaptureDevice.wasConnectedNotification,AVCaptureDevice.wasDisconnectedNotification] {
             let token=NotificationCenter.default.addObserver(forName:event,object:nil,queue:.main) { [weak self] _ in
@@ -411,5 +416,121 @@ final class Scene: NSObject, NSWindowDelegate, NSMenuItemValidation {
         render(workspace.moods.motion.apply(to:Pose(),now:CACurrentMediaTime()))
         lastRender=nil; lastInput=nil; lastMeters=0
         panel.mode = .idle
+    }
+}
+
+extension Scene {
+    private var modelDirectory:URL {
+        FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0]
+            .appendingPathComponent("FaceCapt/Models",isDirectory:true)
+    }
+    private func manifests(_ folder:URL) -> [URL] {
+        var list=[URL]()
+        let keys:Set<URLResourceKey>=[.isSymbolicLinkKey,.isRegularFileKey]
+        guard let e=FileManager.default.enumerator(at:folder,includingPropertiesForKeys:Array(keys),
+          options:[.skipsHiddenFiles,.skipsPackageDescendants]) else {return []}
+        for case let f as URL in e {
+            if e.level>8 {e.skipDescendants();continue}
+            guard f.lastPathComponent.lowercased().hasSuffix(".model3.json"),
+                  let info=try? f.resourceValues(forKeys:keys),info.isRegularFile==true,info.isSymbolicLink != true else {continue}
+            list.append(f)
+            if list.count==100 {break}
+        }
+        return list.sorted{$0.path.localizedStandardCompare($1.path) == .orderedAscending}
+    }
+    private var library:[URL] {manifests(modelDirectory).filter {UUID(uuidString:$0.deletingLastPathComponent().lastPathComponent) != nil}}
+    private func reportModelError(_ error:Error) {
+        let alert=NSAlert()
+        alert.messageText="无法载入模型，已保留当前角色"
+        alert.informativeText=error.localizedDescription
+        alert.beginSheetModal(for:window)
+    }
+    @objc func importModel() {
+        let panel=NSOpenPanel()
+        panel.title="导入 Live2D 模型"
+        panel.message="请选择已解压、包含 .model3.json、.moc3 和 PNG 贴图的可信文件夹。只将这三类文件复制到本机。"
+        panel.prompt="选择文件夹"
+        panel.canChooseFiles=false;panel.canChooseDirectories=true;panel.allowsMultipleSelection=false
+        panel.beginSheetModal(for:window) { [weak self] response in
+            guard response == .OK,let root=panel.url,let self else {return}
+            let access=root.startAccessingSecurityScopedResource()
+            defer {if access {root.stopAccessingSecurityScopedResource()}}
+            do {
+                let candidates=self.manifests(root)
+                guard var chosen=candidates.first else {throw FaceError.malformed}
+                if candidates.count>1 {
+                    let picker=NSPopUpButton(frame:CGRect(x:0,y:0,width:340,height:28))
+                    for item in candidates {picker.menu?.addItem(withTitle:String(item.path.dropFirst(root.path.count+1)),action:nil,keyEquivalent:"")}
+                    picker.selectItem(at:0)
+                    let alert=NSAlert()
+                    alert.messageText="选择要导入的模型";alert.accessoryView=picker
+                    alert.addButton(withTitle:"导入");alert.addButton(withTitle:"取消")
+                    guard alert.runModal() == .alertFirstButtonReturn,candidates.indices.contains(picker.indexOfSelectedItem) else {return}
+                    chosen=candidates[picker.indexOfSelectedItem]
+                }
+                try self.useModel(chosen,copy:true)
+                if self.workspace.portrait.engine.mappedParameterCount==0 {
+                    let alert=NSAlert()
+                    alert.messageText="模型已导入，未找到标准面捕参数"
+                    alert.informativeText="可以预览静态角色。请在制作工具中检查标准参数 ID 或 EyeBlink、LipSync 分组。"
+                    alert.beginSheetModal(for:self.window)
+                }
+            } catch {self.reportModelError(error)}
+        }
+    }
+    @objc func showModels() {
+        let menu=NSMenu()
+        func item(_ title:String, _ sel:Selector) -> NSMenuItem {
+            let i=menu.addItem(withTitle:title,action:sel,keyEquivalent:""); i.target=self;return i
+        }
+        _=item("导入 Live2D 模型文件夹…",#selector(importModel))
+        menu.addItem(.separator())
+        item("达妮娅 · 内置",#selector(restoreModel)).state=modelURL==nil ? .on:.off
+        for url in library {
+            let i=item(String(url.lastPathComponent.dropLast(".model3.json".count)),#selector(pickModel(_:)))
+            i.representedObject=url
+            i.state=url==modelURL ? .on:.off
+        }
+        if modelURL != nil {
+            menu.addItem(.separator())
+            menu.addItem(withTitle:"已绑定 \(workspace.portrait.engine.mappedParameterCount) 个参数",action:nil,keyEquivalent:"")
+            _=item("移除当前模型的本机副本…",#selector(removeModel))
+        }
+        menu.popUp(positioning:nil,at:NSPoint(x:0,y:38),in:workspace.models)
+    }
+    @objc private func pickModel(_ item:NSMenuItem) {
+        guard let file=item.representedObject as? URL else {return}
+        do {try useModel(file)} catch {reportModelError(error)}
+    }
+    @objc func restoreModel() {
+        do {try useModel(nil)} catch {reportModelError(error)}
+    }
+    @objc private func removeModel() {
+        guard let old=modelURL,library.contains(old) else {return}
+        let alert=NSAlert();alert.messageText="移除 \(old.lastPathComponent) 的本机副本？"
+        alert.informativeText="会恢复内置角色。导入时选择的原文件夹将保留。"
+        alert.addButton(withTitle:"取消");alert.addButton(withTitle:"移除")
+        guard alert.runModal() == .alertSecondButtonReturn else {return}
+        do {
+            try useModel(nil)
+            try FileManager.default.removeItem(at:old.deletingLastPathComponent())
+        } catch {reportModelError(error)}
+    }
+
+    func useModel(_ file:URL?,copy:Bool=false) throws {
+        let candidate=try MetalRenderer(directory:file ?? resources.appendingPathComponent("Denia"))
+        let local=try file.map {url in
+            try copy ? ModelPackage(manifest:url).store(in:modelDirectory):url
+        }
+        let title=local.map{String($0.lastPathComponent.dropLast(".model3.json".count))}
+        let restart=output != nil
+        if restart {stopOutput()}
+        workspace.portrait.engine=candidate
+        modelURL=local
+        window.title="FaceCapt · "+(title ?? "达妮娅")
+        workspace.portrait.setAccessibilityLabel((title ?? "达妮娅")+"，二维角色画面")
+        workspace.signature.imported=title
+        UserDefaults.standard.set(local?.deletingLastPathComponent().lastPathComponent,forKey:"activeModel")
+        if restart {toggleOutput()}
     }
 }
