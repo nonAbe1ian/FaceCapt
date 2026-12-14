@@ -1,0 +1,70 @@
+name: Verify Windows portable release
+on: workflow_dispatch
+permissions: {}
+jobs:
+  launch:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - name: Download and verify FaceCapt 2.2.0
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.2.0/FaceCapt-2.2.0-Windows-x64.zip'
+          Invoke-WebRequest $url -OutFile app.zip
+          if ((Get-FileHash app.zip).Hash -ne '5a423e261741240421bfbe87c9c9f5de37e8a6dd176b66b9e33086cd125bf162') { throw 'Checksum mismatch' }
+          Expand-Archive app.zip -DestinationPath 'Portable test'
+          Get-ChildItem 'Portable test/FaceCapt'
+      - name: Prepare a WebView2 test environment
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe")) {
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile WebView2Setup.exe
+            $sig = Get-AuthenticodeSignature .\WebView2Setup.exe
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation') { throw 'Invalid Microsoft signature' }
+            Start-Process .\WebView2Setup.exe -ArgumentList '/silent','/install' -Wait
+          }
+          npm install --ignore-scripts --no-fund --no-audit playwright-core@1.55.1
+      - name: Launch the EXE and test the demo and output window
+        shell: pwsh
+        run: |
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333 --use-angle=swiftshader --enable-unsafe-swiftshader'
+          $app = Start-Process '.\Portable test\FaceCapt\FaceCapt.exe' -PassThru
+          try {
+            @'
+            const {chromium} = require('playwright-core');
+            const assert = require('node:assert/strict');
+            (async () => {
+              let browser;
+              for (let i=0; i<45 && !browser; i++) {
+                await new Promise(r=>setTimeout(r,1000));
+                browser=await chromium.connectOverCDP('http://127.0.0.1:9333',{timeout:2500}).catch(()=>null);
+              }
+              assert.ok(browser,'WebView2 did not start');
+              const ctx=browser.contexts()[0];
+              const page=ctx.pages()[0] || await ctx.waitForEvent('page',{timeout:15000});
+              page.setDefaultTimeout(35000);
+              page.on('pageerror',e=>console.error(e.message));
+              await page.waitForURL('https://facecapt.invalid/index.html');
+              console.log('Native WebView2 loaded', page.url());
+              await page.locator('#capture:enabled').waitFor();
+              await page.locator('#demo').click();
+              await page.waitForFunction(()=>Number(document.getElementById('timeline').value)>1);
+              await page.locator('#play').click();
+              console.log('Demo is rendering',await page.locator('#frame').innerText());
+              await page.locator('[data-panel="meeting"]').click();
+              await page.locator('#output').click();
+              await page.waitForFunction(()=>document.getElementById('output').textContent.startsWith('关闭'));
+              const out=ctx.pages().find(p=>p.url().endsWith('/output.html'));
+              assert.ok(out,'No standalone output');
+              assert.deepEqual(await out.locator('canvas').evaluate(c=>[c.width,c.height]),[1280,720]);
+              assert.equal(await out.locator('video,button').count(),0);
+              await page.locator('#output').click();
+              console.log('Clean 1280 x 720 window passed');
+              await browser.close();
+            })().catch(err=>{console.error(err);process.exit(1)});
+            '@ | Set-Content smoke.cjs -Encoding utf8
+            node smoke.cjs
+            if ($LASTEXITCODE -ne 0) { throw 'Windows test failed' }
+          } finally {
+            if (!$app.HasExited) { $app.CloseMainWindow() | Out-Null }
+          }
