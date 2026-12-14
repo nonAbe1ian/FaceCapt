@@ -62,7 +62,7 @@ jobs:
               console.log('Clean 1280 x 720 window passed');
               await browser.close();
             })().catch(err=>{console.error(err);process.exit(1)});
-            '@ | Set-Content smoke.cjs -Encoding utf8
+          '@ | Set-Content smoke.cjs -Encoding utf8
             node smoke.cjs
             if ($LASTEXITCODE -ne 0) { throw 'Windows test failed' }
           } finally {
