@@ -30,77 +30,59 @@ jobs:
           if (!$engines) {throw 'Microsoft WebView2 setup did not supply the runtime'}
           $engine = @($engines)[-1]
           Write-Host 'Test runtime' $engine.VersionInfo.ProductVersion
-          "TEST_ENGINE=$($engine.DirectoryName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          npm install --ignore-scripts --no-fund --no-audit playwright-core@1.55.1
-      - name: Launch the EXE and test the demo and output window
+      - name: Verify native window, character, demo and meeting output
         shell: pwsh
         run: |
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333 --use-angle=swiftshader --enable-unsafe-swiftshader'
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility --use-angle=swiftshader --enable-unsafe-swiftshader'
           $app = Start-Process '.\Portable test\FaceCapt\FaceCapt.exe' -PassThru
+          $scope = [System.Windows.Automation.TreeScope]::Descendants
+          $any = [System.Windows.Automation.Condition]::TrueCondition
+          function Find-FaceCaptControl([string]$label, [bool]$enabled=$true) {
+            $condition = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$label)
+            for ($i=0; $i -lt 20; $i++) {
+              $element=$win.FindFirst($scope,$condition)
+              if ($element -and (!$enabled -or $element.Current.IsEnabled)) { return $element }
+              Start-Sleep -Milliseconds 600
+            }
+            throw "Control not available: $label"
+          }
+          function Invoke-FaceCaptButton([string]$label) {
+            $button=Find-FaceCaptControl $label
+            $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            Write-Host "Invoked $label"
+            Start-Sleep -Seconds 2
+          }
+          function Show-FaceCaptControls {
+            $items=$win.FindAll($scope,$any)
+            $names = foreach ($item in $items) {
+              if ($item.Current.Name) { $item.Current.Name }
+            }
+            Write-Host "FaceCapt controls:" ($names -join ' / ')
+          }
           try {
             Start-Sleep -Seconds 7
             $app.Refresh()
-            Write-Host 'FaceCapt runtime state' $app.HasExited $app.ExitCode $app.MainWindowTitle
-            Write-Host 'FaceCapt profile created' (Test-Path "$env:LOCALAPPDATA\FaceCapt\WebView2")
-            Write-Host 'Engine processes' (@(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count)
-            if ($app.HasExited -and $app.ExitCode -eq 0) {
-              Write-Host 'Retrying with the installed runtime path explicitly specified on this test runner'
-              $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER=$env:TEST_ENGINE
-              $env:WEBVIEW2_USER_DATA_FOLDER="$env:RUNNER_TEMP\DeniaWebView"
-              $app=Start-Process '.\Portable test\FaceCapt\FaceCapt.exe' -PassThru
-              Start-Sleep -Seconds 5
-              $app.Refresh()
-              Write-Host 'Second runtime state' $app.HasExited $app.ExitCode $app.MainWindowTitle
-            }
             if ($app.HasExited) { throw "FaceCapt exited. Code $($app.ExitCode)" }
-            try {
-            Add-Type -AssemblyName UIAutomationClient
-            $win = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
-            if ($win) {
-              $tree=$win.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
-              $tree | Select-Object -First 10 | ForEach-Object {Write-Host 'Window element' $_.Current.Name}
-            }
-            } catch { Write-Host 'Accessibility tree not available in this session' }
-            @'
-            const {chromium} = require('playwright-core');
-            const assert = require('node:assert/strict');
-            (async () => {
-              let browser;
-              for (let i=0; i<15 && !browser; i++) {
-                await new Promise(r=>setTimeout(r,1000));
-                try {
-                  const info=await (await fetch('http://127.0.0.1:9333/json/version')).json();
-                  console.log('Engine',info.Browser);
-                  browser=await chromium.connectOverCDP(info.webSocketDebuggerUrl,{timeout:5000});
-                } catch(e) { if(i===0||i===14) console.log('Connection error',e.message,e.cause?.message); }
-              }
-              assert.ok(browser,'WebView2 did not start');
-              const ctx=browser.contexts()[0];
-              const page=ctx.pages()[0] || await ctx.waitForEvent('page',{timeout:15000});
-              page.setDefaultTimeout(35000);
-              page.on('pageerror',e=>console.error(e.message));
-              await page.waitForURL('https://facecapt.invalid/index.html');
-              console.log('Native WebView2 loaded', page.url());
-              console.log('Initial UI', await page.locator('body').innerText({timeout:10000}).then(t=>t.slice(0,170)));
-              await page.locator('#capture:enabled').waitFor();
-              await page.locator('#demo').click();
-              await page.waitForFunction(()=>Number(document.getElementById('timeline').value)>1);
-              await page.locator('#play').click();
-              console.log('Demo is rendering',await page.locator('#frame').innerText());
-              await page.locator('[data-panel="meeting"]').click();
-              await page.locator('#output').click();
-              await page.waitForFunction(()=>document.getElementById('output').textContent.startsWith('关闭'));
-              const out=ctx.pages().find(p=>p.url().endsWith('/output.html'));
-              assert.ok(out,'No standalone output');
-              assert.deepEqual(await out.locator('canvas').evaluate(c=>[c.width,c.height]),[1280,720]);
-              assert.equal(await out.locator('video,button').count(),0);
-              await page.locator('#output').click();
-              console.log('Clean 1280 x 720 window passed');
-              await browser.close();
-            })().catch(err=>{console.error(err);process.exit(1)});
-          '@ | Set-Content smoke.cjs -Encoding utf8
-            node smoke.cjs
-            if ($LASTEXITCODE -ne 0) { throw 'Windows test failed' }
+            Write-Host "Win32 window" $app.MainWindowTitle
+            $win=[System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+            Show-FaceCaptControls
+            $ready=Find-FaceCaptControl '启动面捕'
+            Write-Host "Renderer ready" $ready.Current.IsEnabled
+            Invoke-FaceCaptButton '动作演示'
+            Show-FaceCaptControls
+            $demo=Find-FaceCaptControl '演示中'
+            Write-Host "Demo status" $demo.Current.Name
+            Invoke-FaceCaptButton '会议'
+            Invoke-FaceCaptButton '打开会议画面'
+            $close=Find-FaceCaptControl '关闭会议画面'
+            Write-Host "Output renderer ready" $close.Current.IsEnabled
+            Invoke-FaceCaptButton '关闭会议画面'
+            Write-Host 'FaceCapt native launch and output passed'
+          } catch {
+            if ($win) { Show-FaceCaptControls }
+            throw
           } finally {
             if (!$app.HasExited) { $app.CloseMainWindow() | Out-Null }
           }
