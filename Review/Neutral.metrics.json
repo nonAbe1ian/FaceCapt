@@ -1,0 +1,54 @@
+{
+  "all" : {
+    "count" : 1572288,
+    "differByMoreThanSix" : 41458,
+    "exact" : 1044120,
+    "max" : 249,
+    "meanAbsoluteRGBAError" : 1.0966834638437741,
+    "xyxy" : [
+      0,
+      0,
+      1216,
+      1293
+    ]
+  },
+  "eyes" : {
+    "count" : 34040,
+    "differByMoreThanSix" : 64,
+    "exact" : 10944,
+    "max" : 46,
+    "meanAbsoluteRGBAError" : 1.3819917743830787,
+    "xyxy" : [
+      426,
+      449,
+      796,
+      541
+    ]
+  },
+  "face" : {
+    "count" : 119886,
+    "differByMoreThanSix" : 64,
+    "exact" : 27326,
+    "max" : 46,
+    "meanAbsoluteRGBAError" : 1.4974142101663246,
+    "xyxy" : [
+      430,
+      378,
+      807,
+      696
+    ]
+  },
+  "lips" : {
+    "count" : 7000,
+    "differByMoreThanSix" : 0,
+    "exact" : 0,
+    "max" : 4,
+    "meanAbsoluteRGBAError" : 2.4338928571428573,
+    "xyxy" : [
+      570,
+      580,
+      670,
+      650
+    ]
+  }
+}

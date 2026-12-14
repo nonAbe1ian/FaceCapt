@@ -1,0 +1,67 @@
+{
+  "anglePoses" : 1181,
+  "markers" : 13,
+  "mean" : {
+    "cheekSpanChangePct" : 4.1528888630716298e-06,
+    "eyeSpanChangePct" : 1.4577291609753011,
+    "fittedRMSPixels" : 5.0165848261521813,
+    "fittedWorstPointPixels" : 10.227268827237181,
+    "innerEyeSpanChangePct" : 0.72966242714260898,
+    "jawWidthChangePct" : 3.7393083567162237e-06,
+    "lipToChinChangePct" : 3.0515840333726025,
+    "noseToLipChangePct" : 1.4336601086120404
+  },
+  "meshCount" : 90,
+  "peak" : {
+    "cheekSpanChangePct" : 1.8646141997091803e-05,
+    "eyeSpanChangePct" : 3.3010112043419193,
+    "fittedRMSPixels" : 10.084391537509523,
+    "fittedWorstPointPixels" : 20.580695847255043,
+    "innerEyeSpanChangePct" : 1.6751548790869486,
+    "jawWidthChangePct" : 1.8065736484551564e-05,
+    "lipToChinChangePct" : 10.854928315277768,
+    "noseToLipChangePct" : 5.6962895773584377
+  },
+  "peakAnglesDegrees" : {
+    "cheekSpanChangePct" : [
+      -17.998706662595836,
+      4.8996479248177556,
+      16.998778514673845
+    ],
+    "eyeSpanChangePct" : [
+      -30,
+      -7.5,
+      30
+    ],
+    "fittedRMSPixels" : [
+      -30,
+      30,
+      0
+    ],
+    "fittedWorstPointPixels" : [
+      -30,
+      30,
+      -7.5
+    ],
+    "innerEyeSpanChangePct" : [
+      -30,
+      15,
+      -30
+    ],
+    "jawWidthChangePct" : [
+      -17.998706662595836,
+      4.8996479248177556,
+      16.998778514673845
+    ],
+    "lipToChinChangePct" : [
+      -30,
+      30,
+      7.5
+    ],
+    "noseToLipChangePct" : [
+      -30,
+      30,
+      -30
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "cuffTravelPx" : [
+      264.00004300691563,
+      294.00003373284801
+    ],
+    "elbowSeparationMaxPx" : 0.82219976043439325,
+    "elbowTravelPx" : [
+      101.8978846620513,
+      131.18334677908024
+    ],
+    "handToCuffLengthChangeMaxPercent" : 0.21243688427957652,
+    "modelArm" : "R",
+    "oppositeSleeveDriftPx" : 0,
+    "poses" : 289,
+    "projectedForearmLengthPx" : [
+      373.6793676530574,
+      557.14615228547507
+    ]
+  },
+  {
+    "cuffTravelPx" : [
+      264.00004291147843,
+      294.00002295279558
+    ],
+    "elbowSeparationMaxPx" : 0.82225550791075153,
+    "elbowTravelPx" : [
+      101.8965480353105,
+      131.18317789331581
+    ],
+    "handToCuffLengthChangeMaxPercent" : 0.21243782906340547,
+    "modelArm" : "L",
+    "oppositeSleeveDriftPx" : 0,
+    "poses" : 289,
+    "projectedForearmLengthPx" : [
+      373.67935558592319,
+      557.14609126429912
+    ]
+  }
+]

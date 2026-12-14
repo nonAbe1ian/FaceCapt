@@ -1,0 +1,59 @@
+{
+  "expressionSwitches" : 300,
+  "firstGestureHeart" : true,
+  "fixedArmTracksUnclassifiedPalm" : true,
+  "fixtures" : 11,
+  "input" : "Offline 21-point Vision fixtures, deterministic palm paths",
+  "maxSwitchDiscontinuity" : 2.2204460492503131e-16,
+  "pass" : true,
+  "rates" : [
+    {
+      "fixedArmXBounds" : [
+        [
+          -0.97739832632755674,
+          0.99891460864388881
+        ],
+        [
+          -0.97739832632755674,
+          0.99891460864388881
+        ]
+      ],
+      "fps" : 15,
+      "handUpdatesPerSecond" : 10,
+      "peakLiftChangePerFrame" : 0.33438588891548715,
+      "wrongSide" : 0
+    },
+    {
+      "fixedArmXBounds" : [
+        [
+          -0.98147838955500344,
+          0.99917297049655118
+        ],
+        [
+          -0.98147838955500344,
+          0.99917297049655118
+        ]
+      ],
+      "fps" : 20,
+      "handUpdatesPerSecond" : 15,
+      "peakLiftChangePerFrame" : 0.25648917615676536,
+      "wrongSide" : 0
+    },
+    {
+      "fixedArmXBounds" : [
+        [
+          -0.98975132922894327,
+          0.99848246723330303
+        ],
+        [
+          -0.98975132922894327,
+          0.99848246723330303
+        ]
+      ],
+      "fps" : 30,
+      "handUpdatesPerSecond" : 20,
+      "peakLiftChangePerFrame" : 0.17415265075813752,
+      "wrongSide" : 0
+    }
+  ]
+}

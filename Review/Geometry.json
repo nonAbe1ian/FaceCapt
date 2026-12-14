@@ -1,0 +1,17 @@
+{
+  "additionalPoses" : 512,
+  "frames" : 360,
+  "inversions" : {
+
+  },
+  "lowerHairDuringDemo" : {
+    "meanStretchPercent" : 0.096230115256451074,
+    "peakAreaChangePercent" : 0.0031402685083392612,
+    "peakStretchPercent" : 1.0548740414785707,
+    "peakVerticalShiftPx" : 0.00025868415832519531
+  },
+  "lowerHairMinY" : 805,
+  "lowerHairTriangles" : 4128,
+  "maxFacePlateAreaChangePct" : 0.00024019199469371699,
+  "triangles" : 27522
+}

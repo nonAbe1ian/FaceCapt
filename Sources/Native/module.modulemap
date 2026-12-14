@@ -1,0 +1,4 @@
+module FaceCaptNative {
+    header "../Bridge.h"
+    export *
+}

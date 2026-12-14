@@ -1,0 +1,70 @@
+{
+  "FileReferences" : {
+    "DisplayInfo" : "Denia.cdi3.json",
+    "Expressions" : [
+      {
+        "File" : "expressions/shy.exp3.json",
+        "Name" : "害羞"
+      },
+      {
+        "File" : "expressions/proud.exp3.json",
+        "Name" : "得意"
+      },
+      {
+        "File" : "expressions/worried.exp3.json",
+        "Name" : "委屈"
+      },
+      {
+        "File" : "expressions/annoyed.exp3.json",
+        "Name" : "生气"
+      },
+      {
+        "File" : "expressions/drowsy.exp3.json",
+        "Name" : "困倦"
+      },
+      {
+        "File" : "expressions/surprised.exp3.json",
+        "Name" : "惊讶"
+      },
+      {
+        "File" : "expressions/grin.exp3.json",
+        "Name" : "大笑"
+      },
+      {
+        "File" : "expressions/wink.exp3.json",
+        "Name" : "眨眼"
+      },
+      {
+        "File" : "expressions/pout.exp3.json",
+        "Name" : "嘟嘴"
+      }
+    ],
+    "Moc" : "Denia.moc3",
+    "Physics" : "Denia.physics3.json",
+    "Textures" : [
+      "Denia.2048/texture_00.png",
+      "Denia.2048/texture_01.png"
+    ]
+  },
+  "Groups" : [
+    {
+      "Ids" : [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ],
+      "Name" : "EyeBlink",
+      "Target" : "Parameter"
+    },
+    {
+      "Ids" : [
+        "ParamMouthOpenY"
+      ],
+      "Name" : "LipSync",
+      "Target" : "Parameter"
+    }
+  ],
+  "HitAreas" : [
+
+  ],
+  "Version" : 3
+}

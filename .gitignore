@@ -1,0 +1,13 @@
+.DS_Store
+Build/
+*.app/
+*.zip
+*.dSYM/
+__pycache__/
+*.pyc
+node_modules/
+/Delivery/
+/Editable/
+/Example
+/Review/*.mp4
+/Review/*.png

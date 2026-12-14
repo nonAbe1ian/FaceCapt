@@ -1,0 +1,13 @@
+{
+  "device" : "Apple M2",
+  "faceMeanAbsoluteRGBAError" : 1.48567806082445,
+  "meanCPUSubmissionMS" : 0.1314556946097645,
+  "meanGPUTimeMS" : 0.35257000336557714,
+  "measured" : 347,
+  "rendered" : 360,
+  "renderOnly" : true,
+  "resolution" : [
+    1280,
+    1400
+  ]
+}

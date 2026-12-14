@@ -1,0 +1,370 @@
+{
+  "ParameterGroups" : [
+    {
+      "GroupId" : "",
+      "Id" : "ParamGroupHead",
+      "Name" : "头部"
+    },
+    {
+      "GroupId" : "",
+      "Id" : "ParamGroupEyes",
+      "Name" : "眼神与眉毛"
+    },
+    {
+      "GroupId" : "",
+      "Id" : "ParamGroupLips",
+      "Name" : "口型与腮红"
+    },
+    {
+      "GroupId" : "",
+      "Id" : "ParamGroupHair",
+      "Name" : "额发与鬓发"
+    },
+    {
+      "GroupId" : "",
+      "Id" : "ParamGroupCurls",
+      "Name" : "螺旋卷与底发"
+    },
+    {
+      "GroupId" : "",
+      "Id" : "ParamGroupWaves",
+      "Name" : "长发"
+    },
+    {
+      "GroupId" : "",
+      "Id" : "ParamGroupHands",
+      "Name" : "手势与手臂"
+    },
+    {
+      "GroupId" : "",
+      "Id" : "ParamGroupJewels",
+      "Name" : "飘带与挂件"
+    }
+  ],
+  "Parameters" : [
+    {
+      "GroupId" : "ParamGroupHead",
+      "Id" : "ParamAngleX",
+      "Name" : "左右转头"
+    },
+    {
+      "GroupId" : "ParamGroupHead",
+      "Id" : "ParamAngleY",
+      "Name" : "抬头与低头"
+    },
+    {
+      "GroupId" : "ParamGroupHead",
+      "Id" : "ParamAngleZ",
+      "Name" : "侧倾"
+    },
+    {
+      "GroupId" : "ParamGroupEyes",
+      "Id" : "ParamEyeLOpen",
+      "Name" : "左眼开合"
+    },
+    {
+      "GroupId" : "ParamGroupEyes",
+      "Id" : "ParamEyeROpen",
+      "Name" : "右眼开合"
+    },
+    {
+      "GroupId" : "ParamGroupEyes",
+      "Id" : "ParamEyeBallX",
+      "Name" : "视线 · 水平"
+    },
+    {
+      "GroupId" : "ParamGroupEyes",
+      "Id" : "ParamEyeBallY",
+      "Name" : "视线 · 垂直"
+    },
+    {
+      "GroupId" : "ParamGroupEyes",
+      "Id" : "ParamBrowLY",
+      "Name" : "左眉"
+    },
+    {
+      "GroupId" : "ParamGroupEyes",
+      "Id" : "ParamBrowRY",
+      "Name" : "右眉"
+    },
+    {
+      "GroupId" : "ParamGroupEyes",
+      "Id" : "ParamBrowAngle",
+      "Name" : "眉眼倾角"
+    },
+    {
+      "GroupId" : "ParamGroupLips",
+      "Id" : "ParamMouthOpenY",
+      "Name" : "张口"
+    },
+    {
+      "GroupId" : "ParamGroupLips",
+      "Id" : "ParamMouthForm",
+      "Name" : "嘴角"
+    },
+    {
+      "GroupId" : "ParamGroupLips",
+      "Id" : "ParamMouthPucker",
+      "Name" : "圆唇"
+    },
+    {
+      "GroupId" : "ParamGroupLips",
+      "Id" : "ParamCheek",
+      "Name" : "脸颊"
+    },
+    {
+      "GroupId" : "ParamGroupLips",
+      "Id" : "ParamSmileTilt",
+      "Name" : "单侧嘴角"
+    },
+    {
+      "GroupId" : "ParamGroupHair",
+      "Id" : "ParamHairFront",
+      "Name" : "额发"
+    },
+    {
+      "GroupId" : "ParamGroupHair",
+      "Id" : "ParamFringeR",
+      "Name" : "右侧刘海"
+    },
+    {
+      "GroupId" : "ParamGroupHair",
+      "Id" : "ParamFringeL",
+      "Name" : "左侧刘海"
+    },
+    {
+      "GroupId" : "ParamGroupHair",
+      "Id" : "ParamTempleR",
+      "Name" : "右鬓发梢"
+    },
+    {
+      "GroupId" : "ParamGroupHair",
+      "Id" : "ParamTempleL",
+      "Name" : "左鬓发梢"
+    },
+    {
+      "GroupId" : "ParamGroupHair",
+      "Id" : "ParamAhoge",
+      "Name" : "呆毛弧段"
+    },
+    {
+      "GroupId" : "ParamGroupHair",
+      "Id" : "ParamAhogeTip",
+      "Name" : "呆毛尖端"
+    },
+    {
+      "GroupId" : "ParamGroupCurls",
+      "Id" : "ParamHairSide",
+      "Name" : "右侧卷发"
+    },
+    {
+      "GroupId" : "ParamGroupCurls",
+      "Id" : "ParamRingTipR",
+      "Name" : "右卷发梢"
+    },
+    {
+      "GroupId" : "ParamGroupCurls",
+      "Id" : "ParamRingletL",
+      "Name" : "左侧卷发"
+    },
+    {
+      "GroupId" : "ParamGroupCurls",
+      "Id" : "ParamRingTipL",
+      "Name" : "左卷发梢"
+    },
+    {
+      "GroupId" : "ParamGroupCurls",
+      "Id" : "ParamHairBack",
+      "Name" : "后发"
+    },
+    {
+      "GroupId" : "ParamGroupCurls",
+      "Id" : "ParamHairBackEnds",
+      "Name" : "后发末梢"
+    },
+    {
+      "GroupId" : "ParamGroupWaves",
+      "Id" : "ParamLongHairR",
+      "Name" : "右侧波浪"
+    },
+    {
+      "GroupId" : "ParamGroupWaves",
+      "Id" : "ParamLongHairTipR",
+      "Name" : "右长发末梢"
+    },
+    {
+      "GroupId" : "ParamGroupWaves",
+      "Id" : "ParamLongHairL",
+      "Name" : "左侧波浪"
+    },
+    {
+      "GroupId" : "ParamGroupWaves",
+      "Id" : "ParamLongHairTipL",
+      "Name" : "左长发末梢"
+    },
+    {
+      "GroupId" : "ParamGroupWaves",
+      "Id" : "ParamHairFilamentR",
+      "Name" : "右侧散发"
+    },
+    {
+      "GroupId" : "ParamGroupWaves",
+      "Id" : "ParamHairLoopR",
+      "Name" : "右侧回卷"
+    },
+    {
+      "GroupId" : "ParamGroupWaves",
+      "Id" : "ParamHairFilamentL",
+      "Name" : "左侧散发"
+    },
+    {
+      "GroupId" : "ParamGroupWaves",
+      "Id" : "ParamHairLoopL",
+      "Name" : "左侧回卷"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamHandSignR",
+      "Name" : "右手手势"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamArmLiftR",
+      "Name" : "右臂抬起"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamArmXR",
+      "Name" : "右臂水平"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamArmYR",
+      "Name" : "右臂高度"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamHandSignL",
+      "Name" : "左手手势"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamArmLiftL",
+      "Name" : "左臂抬起"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamArmXL",
+      "Name" : "左臂水平"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamArmYL",
+      "Name" : "左臂高度"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamHeartHands",
+      "Name" : "双手比心"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamHeartLift",
+      "Name" : "双手抬起"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamHeartX",
+      "Name" : "双手水平"
+    },
+    {
+      "GroupId" : "ParamGroupHands",
+      "Id" : "ParamHeartY",
+      "Name" : "双手高度"
+    },
+    {
+      "GroupId" : "ParamGroupJewels",
+      "Id" : "ParamRibbon",
+      "Name" : "蝴蝶结"
+    },
+    {
+      "GroupId" : "ParamGroupJewels",
+      "Id" : "ParamRibbonPetal",
+      "Name" : "蝴蝶结花瓣"
+    },
+    {
+      "GroupId" : "ParamGroupJewels",
+      "Id" : "ParamRibbonTail",
+      "Name" : "飘带末梢"
+    },
+    {
+      "GroupId" : "ParamGroupJewels",
+      "Id" : "ParamPendant",
+      "Name" : "星形项坠"
+    },
+    {
+      "GroupId" : "ParamGroupJewels",
+      "Id" : "ParamCrystal",
+      "Name" : "胸前水晶"
+    }
+  ],
+  "Parts" : [
+    {
+      "Id" : "PartBack",
+      "Name" : "后发与发顶"
+    },
+    {
+      "Id" : "PartHead",
+      "Name" : "脸部与腮红"
+    },
+    {
+      "Id" : "PartEyes",
+      "Name" : "眼睛"
+    },
+    {
+      "Id" : "PartBrows",
+      "Name" : "眉毛"
+    },
+    {
+      "Id" : "PartLips",
+      "Name" : "嘴唇"
+    },
+    {
+      "Id" : "PartBangs",
+      "Name" : "刘海与鬓发"
+    },
+    {
+      "Id" : "PartCurls",
+      "Name" : "卷发"
+    },
+    {
+      "Id" : "PartWaist",
+      "Name" : "腰部与裙摆"
+    },
+    {
+      "Id" : "PartArms",
+      "Name" : "手臂与袖口"
+    },
+    {
+      "Id" : "PartHands",
+      "Name" : "手势"
+    },
+    {
+      "Id" : "PartShoulders",
+      "Name" : "肩颈与衣装"
+    },
+    {
+      "Id" : "PartNeck",
+      "Name" : "颌下阴影"
+    },
+    {
+      "Id" : "PartRibbon",
+      "Name" : "蝴蝶结与飘带"
+    },
+    {
+      "Id" : "PartJewels",
+      "Name" : "项坠与水晶"
+    }
+  ],
+  "Version" : 3
+}

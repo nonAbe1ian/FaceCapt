@@ -1,0 +1,30 @@
+{
+  "alphaBelow190Face" : 0,
+  "alphaBelow190Torso" : 0,
+  "contactSheetFrames" : [
+    25,
+    26,
+    27,
+    28,
+    31,
+    51,
+    53,
+    54,
+    55,
+    57,
+    152,
+    156,
+    159,
+    162,
+    166,
+    230,
+    232,
+    233,
+    234,
+    237
+  ],
+  "frames" : 360,
+  "minimumAlphaFace" : 252,
+  "minimumAlphaTorso" : 250,
+  "samples" : 12863520
+}

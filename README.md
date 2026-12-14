@@ -7,7 +7,7 @@
 | Windows 10 / 11 x64 | [Windows 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.2.0/FaceCapt-2.2.0-Windows-x64.zip) | 选择「全部解压」，保留 Runtime 文件夹，双击 FaceCapt.exe |
 | macOS 14 起，Apple 芯片 | [Mac 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.2.0/FaceCapt-2.2.0-macOS-arm64.zip) | 将 FaceCapt.app 拖到「应用程序」后打开 |
 
-[全部版本与校验值](https://github.com/nonAbe1ian/FaceCapt/releases) · [FaceCapt 项目](https://github.com/users/nonAbe1ian/projects/1)
+[下载 2.2.0 完整源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.2.0/FaceCapt-2.2.0-Source.zip) · [从源码构建](#从源码构建) · [全部版本与校验值](https://github.com/nonAbe1ian/FaceCapt/releases) · [FaceCapt 项目](https://github.com/users/nonAbe1ian/projects/1)
 
 ![在动作演示中叠加大笑表情](FaceCapt.png)
 
@@ -28,4 +28,32 @@
 
 Windows 需要支持 WebGL 2 的图形环境。启动程序使用系统 WebView2，也可用 Edge 或 Chrome 打开 Runtime/index.html。Windows 版未签名，Mac 主程序使用本地临时签名，未做 Apple 公证。首次打开时系统可能提示确认来源。
 
-本仓库用于分发可运行版本。请下载上表中的 ZIP。GitHub 自动生成的 Source code 压缩包只包含此仓库的文件。
+## 从源码构建
+
+两端都在 **Apple 芯片 Mac** 上构建。运行环境见上方下载表。下载源码 ZIP 并解压，或用 Git 获取仓库。
+
+```sh
+git clone https://github.com/nonAbe1ian/FaceCapt.git
+cd FaceCapt
+```
+
+| 目标 | 从仓库根目录执行 | 产物 |
+| --- | --- | --- |
+| macOS 14+ | `./build.sh` | `FaceCapt.app`，内含 FaceCaptKit.framework |
+| Windows x64 | `./Windows/build.sh` | `Delivery/FaceCapt-2.2.0-Windows-x64.zip` |
+| macOS 便携包 | 编译 Mac 版后运行 `./Tools/Portable/mac.sh` | `Delivery/FaceCapt-2.2.0-macOS-arm64.zip` |
+
+Mac 版需要 Apple Command Line Tools，已附 Core ML 模型，可离线编译。Windows 版还需要 Python 3.10+，首次交叉编译会下载并校验 Zig、WebView2 SDK、MediaPipe 和识别模型。Mac 便携包脚本会下载并校验可选的虚拟摄像头组件。两个压缩包都生成后可运行 `./Tools/Portable/checksums.sh`。
+
+## 代码导览
+
+- [macOS 程序入口](Sources/App/main.swift) · [摄像头与表情解算](Sources/Capture) · [Metal 渲染](Sources/Renderer) · [FaceCaptKit](Sources/Kit) · [SDK 示例](Samples)
+- [Windows 构建与测试](Windows/README.md) · [Win32 窗口](Windows/host/FaceCapt.c) · [WebGL 界面和追踪](Windows/ui) · [WebAssembly 接口](Windows/rig.c)
+- [动作和表情参数](Sources)由两端共用。[Windows 导出器](Windows/Export.swift)生成参数表、物理配置和演示帧。两端使用同一套[角色模型](Model/Denia)。
+- [测试与复现](Tests/README.md) · [Windows 发布包启动测试](.github/workflows/windows.yml) · [第三方组件](ThirdParty) · [Windows 依赖说明](Windows/Notices.md)
+
+### 重制角色模型
+
+正常编译直接使用仓库中的模型。需要修改网格时，运行 `./Tools/make-model.sh --layers`，从 [8 张处理后的图像](Artwork)生成 `Editable/Denia.psd`、90 个透明图层和 `layers.json`。该命令也会重建 `Model/Denia`，请先保存自己的改动。将修改后的同名 PNG 放进 `MyLayers`，再运行 `./Tools/make-model.sh --edits MyLayers --layers EditedStack`，最后重新构建应用。
+
+[模型制作工具](Tools/Artist)包含分层、网格、表情和物理导出代码。原始草图和未处理的绘图素材未随源码发布，只有可选的去噪预处理脚本需要这些输入。运行、编译和重建角色均可使用仓库中的资源。

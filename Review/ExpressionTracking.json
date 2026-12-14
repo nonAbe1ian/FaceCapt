@@ -1,0 +1,127 @@
+{
+  "additionalStaticChecks" : [
+    {
+      "author" : "Icerko (Lýdia)",
+      "cornerArcSpan" : 0.053245600873255729,
+      "cornerAsymmetrySpan" : 0.080034891018566715,
+      "detected" : 7,
+      "frownScoreSpan" : 0.010700404644012451,
+      "innerBrowScoreSpan" : 0.75432300567626953,
+      "sample" : "Universal_emotions7.JPG",
+      "smileScoreSpan" : 0.83349466323852539,
+      "source" : "https:\/\/commons.wikimedia.org\/wiki\/File:Universal_emotions7.JPG",
+      "test" : "Panel detection and signal range only, no neutral reference. No emotion labels classified."
+    },
+    {
+      "author" : "Kuiperbharat",
+      "cornerArcSpan" : 0.030514528245389094,
+      "cornerAsymmetrySpan" : 0.036404601001083919,
+      "detected" : 9,
+      "frownScoreSpan" : 0.00089555978775024414,
+      "innerBrowScoreSpan" : 0.38318920135498047,
+      "sample" : "Human_Expressions.jpg",
+      "smileScoreSpan" : 0.93239784240722656,
+      "source" : "https:\/\/commons.wikimedia.org\/wiki\/File:Human_Expressions.jpg",
+      "test" : "Panel detection and signal range only, no neutral reference. No emotion labels classified."
+    }
+  ],
+  "clips" : [
+    {
+      "detected" : 288,
+      "frames" : 288,
+      "pass" : true,
+      "sample" : "default.wmv",
+      "solveOnlyMedianMS" : 0.022791675291955471,
+      "windows" : [
+        {
+          "from" : 36,
+          "geometryOnlyPeak" : 0.70033174515981078,
+          "maxCorner" : 0.84342798593814838,
+          "medianCorner" : 0.68277790851900733,
+          "minCorner" : 0.45736770845490887,
+          "peakOpening" : 0,
+          "positiveAbove20Percent" : 20,
+          "through" : 55,
+          "window" : "closed smile"
+        },
+        {
+          "from" : 144,
+          "geometryOnlyPeak" : 0,
+          "maxCorner" : 0,
+          "medianCorner" : 0,
+          "minCorner" : 0,
+          "peakOpening" : 0,
+          "positiveAbove20Percent" : 0,
+          "through" : 159,
+          "window" : "rest"
+        },
+        {
+          "from" : 160,
+          "geometryOnlyPeak" : 0.090007838156540149,
+          "maxCorner" : 0,
+          "medianCorner" : 0,
+          "minCorner" : -0.058614217728132231,
+          "peakOpening" : 0.19682109215840582,
+          "positiveAbove20Percent" : 0,
+          "through" : 217,
+          "window" : "speech"
+        },
+        {
+          "from" : 231,
+          "geometryOnlyPeak" : 0.91048913880600846,
+          "maxCorner" : 1,
+          "medianCorner" : 0.99729556209624159,
+          "minCorner" : 0.71429079093716186,
+          "peakOpening" : 0.68008385677744843,
+          "positiveAbove20Percent" : 42,
+          "through" : 272,
+          "window" : "broad smile"
+        }
+      ]
+    },
+    {
+      "detected" : 89,
+      "frames" : 89,
+      "pass" : true,
+      "sample" : "changeLighting.wmv",
+      "solveOnlyMedianMS" : 0.023375032469630241,
+      "windows" : [
+        {
+          "from" : 13,
+          "geometryOnlyPeak" : 0.1111167781488861,
+          "maxCorner" : 0,
+          "medianCorner" : -0.0015823789443958167,
+          "minCorner" : -0.074025577482188382,
+          "peakOpening" : 0.073360039988125222,
+          "positiveAbove20Percent" : 0,
+          "through" : 87,
+          "window" : "lighting"
+        }
+      ]
+    },
+    {
+      "detected" : 421,
+      "frames" : 421,
+      "pass" : true,
+      "sample" : "2015-10-15-15-14.avi",
+      "solveOnlyMedianMS" : 0.024291686713695526,
+      "windows" : [
+        {
+          "from" : 190,
+          "geometryOnlyPeak" : 0.21625541322671574,
+          "maxCorner" : 0.056987152807866412,
+          "medianCorner" : 0,
+          "minCorner" : -0.066456097917799897,
+          "peakOpening" : 0,
+          "positiveAbove20Percent" : 0,
+          "through" : 333,
+          "window" : "head motion"
+        }
+      ]
+    }
+  ],
+  "input" : "Public OpenFace samples, 640x480 BGRA, 15 fps",
+  "method" : "Vision + Core ML + Solver, independent calibration for each clip. Windows are zero-based and inclusive. Signed corner lift -1 to 1. No manual moods.",
+  "physicalCamera" : false,
+  "source" : "https:\/\/github.com\/TadasBaltrusaitis\/OpenFace\/tree\/master\/samples"
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:; connect-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>FaceCapt · 达妮娅</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" class="sky">
+  <div class="orbit"></div>
+  <canvas id="portrait" aria-label="达妮娅角色"></canvas>
+  <header>
+    <h1><span class="spark">✦</span>FaceCapt</h1>
+    <nav>
+      <button data-panel="mood" title="表情预设 (Ctrl+E)"><i data-icon="smile"></i>表情</button>
+      <button data-panel="gesture" title="手势与手臂 (Ctrl+G)"><i data-icon="hand"></i>手势</button>
+      <button data-panel="meeting" title="会议画面 (Ctrl+Shift+V)"><i data-icon="camera"></i>会议</button>
+      <button data-panel="physics" title="物理设置 (Ctrl+P)" aria-label="物理设置"><i data-icon="tune"></i></button>
+      <button id="zoom" title="切换近景 (Ctrl+=)" aria-label="近景"><i data-icon="zoom"></i></button>
+      <button id="collapse" title="收起或展开侧栏 (Ctrl+反斜杠)" aria-label="控制栏"><i data-icon="panel"></i></button>
+    </nav>
+  </header>
+  <div id="progress" role="status">正在载入达妮娅…</div>
+  <div id="notice" role="alert" hidden></div>
+  <section class="pop" id="mood" hidden>
+    <h3>表情预设<button id="natural">恢复自然</button></h3>
+    <div id="tiles"></div>
+    <label>叠加强度<output for="strength"></output></label>
+    <input id="strength" type="range" min="0" max="100" value="100">
+  </section>
+  <section class="pop" id="gesture" hidden>
+    <h3>手势与手臂<label class="switch">自动识别<input id="hands" type="checkbox" checked></label></h3>
+    <p id="handstate">面捕时可根据手型自动抬手。</p>
+    <div id="signs" class="choices"><button>比耶</button><button>指尖心</button><button>张掌</button><button>比心</button></div>
+    <div id="sides" class="choices"><button class="selected">画面左侧</button><button>画面右侧</button></div>
+    <label class="switch">固定手型，单臂跟随掌心<input id="follow" type="checkbox"></label>
+    <p>选择手型可直接预览。开启跟随后移动掌心来控制选中的单臂。双手比心使用完整手型。</p>
+    <button class="wide" id="resetHands">放下手臂，恢复自动</button>
+  </section>
+  <section class="pop" id="physics" hidden>
+    <h3>物理设置<label class="switch">启用<input id="motion" type="checkbox" checked></label></h3>
+    <div id="levels"></div>
+    <button class="wide" id="resetMotion">恢复默认</button>
+  </section>
+  <section class="pop" id="meeting" hidden>
+    <h3>会议画面<small>1280 × 720</small></h3>
+    <p>在会议软件中共享「FaceCapt · 会议画面」窗口。窗口只显示角色与背景。</p>
+    <p>如需使用摄像头设备，可在 OBS 中用「窗口采集」选中会议画面，再开启 OBS 虚拟摄像头。</p>
+    <p>请保持主窗口展开。最小化会停止采集和输出。</p>
+    <button class="primary wide" id="output">打开会议画面</button>
+  </section>
+  <footer>
+    <div class="signature"><span>✧</span><b>达妮娅</b><em>蓝铃午梦</em><small>DENIA</small></div>
+    <button id="demo"><i data-icon="play"></i>动作演示</button>
+    <div id="transport" hidden>
+      <button id="prev" aria-label="上一帧"><i data-icon="prev"></i></button>
+      <button id="play" aria-label="暂停或继续"></button>
+      <button id="next" aria-label="下一帧"><i data-icon="next"></i></button>
+      <input type="range" id="timeline" min="0" max="359" value="0" aria-label="演示帧">
+      <small id="frame">001 / 360</small>
+      <button id="endDemo" aria-label="退出演示"><i data-icon="close"></i></button>
+    </div>
+  </footer>
+</main>
+<aside>
+  <h2>面部与手势<span id="status">待机</span></h2>
+  <div class="monitor">
+    <canvas id="trace" width="580" height="292"></canvas>
+    <small id="traceLabel">骨架预览</small><small id="actual"></small>
+    <div id="hint">摄像头已关闭</div>
+    <div class="angles"><span>转头 <b id="yaw">0°</b></span><span>俯仰 <b id="pitch">0°</b></span><span>侧倾 <b id="roll">0°</b></span></div>
+  </div>
+  <section class="tracking">
+    <h3>表情参数<button id="calibrate" disabled><i data-icon="cross"></i>重新校准</button></h3>
+    <div id="gauges"></div>
+    <label>跟随灵敏度<output for="gain"></output></label>
+    <input type="range" id="gain" min="50" max="180" value="100" step="5">
+  </section>
+  <section class="settings">
+    <h3>摄像头<label class="switch">镜像<input id="mirror" type="checkbox" checked></label></h3>
+    <div class="device"><i data-icon="camera"></i><select id="cameras" aria-label="选择摄像头"><option value="">系统默认摄像头</option></select><i data-icon="down"></i></div>
+    <h3>采集帧率<small>FPS</small></h3>
+    <div id="fps" class="choices"><button>省电&nbsp; 15</button><button class="selected">均衡&nbsp; 20</button><button>流畅&nbsp; 30</button></div>
+  </section>
+  <div class="actions">
+    <button class="primary" id="capture" disabled><i data-icon="camera"></i>启动面捕</button>
+    <button id="stop" disabled><i data-icon="stop"></i>停止</button>
+  </div>
+  <div class="privacy"><i data-icon="shield"></i>仅在本机处理，不显示或保存原画面</div>
+</aside>
+<video hidden autoplay muted playsinline></video>
+<script src="character.js"></script><script src="renderer.js"></script>
+<script src="solver.js"></script><script src="motion.js"></script>
+<script src="stars.js"></script><script src="app.js"></script>
+</body>
+</html>

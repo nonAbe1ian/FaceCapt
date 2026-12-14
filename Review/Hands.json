@@ -1,0 +1,81 @@
+{
+  "pass" : true,
+  "results" : [
+    {
+      "armXSpan" : 0.71034196310978281,
+      "armYSpan" : 1.118095096966633,
+      "detected21Of55" : 54,
+      "disabledClears" : true,
+      "errors" : 0,
+      "faceWith478Points" : 204,
+      "fixedArmXSpan" : 0.67715206875570477,
+      "fixedOppositeArmOf26" : 26,
+      "fixedReleased" : true,
+      "foldedArmActivationsOf27" : 0,
+      "format" : "420v",
+      "handRequestsReported" : 124,
+      "heldPeaceOf39" : 39,
+      "input" : 204,
+      "medianHandMS" : 8.7647499749436975,
+      "mirroredOf12" : 12,
+      "pass" : true,
+      "resolution" : [
+        640,
+        480
+      ],
+      "returnsToRest" : true,
+      "wrongArm" : 0
+    },
+    {
+      "armXSpan" : 0.71912935579077786,
+      "armYSpan" : 1.125715693490662,
+      "detected21Of55" : 54,
+      "disabledClears" : true,
+      "errors" : 0,
+      "faceWith478Points" : 204,
+      "fixedArmXSpan" : 0.6762471747981339,
+      "fixedOppositeArmOf26" : 26,
+      "fixedReleased" : true,
+      "foldedArmActivationsOf27" : 0,
+      "format" : "420f",
+      "handRequestsReported" : 124,
+      "heldPeaceOf39" : 39,
+      "input" : 204,
+      "medianHandMS" : 8.5137916030362248,
+      "mirroredOf12" : 12,
+      "pass" : true,
+      "resolution" : [
+        640,
+        480
+      ],
+      "returnsToRest" : true,
+      "wrongArm" : 0
+    },
+    {
+      "armXSpan" : 0.72144175752748629,
+      "armYSpan" : 1.1279985520578018,
+      "detected21Of55" : 54,
+      "disabledClears" : true,
+      "errors" : 0,
+      "faceWith478Points" : 204,
+      "fixedArmXSpan" : 0.67681271121429365,
+      "fixedOppositeArmOf26" : 26,
+      "fixedReleased" : true,
+      "foldedArmActivationsOf27" : 0,
+      "format" : "BGRA",
+      "handRequestsReported" : 123,
+      "heldPeaceOf39" : 39,
+      "input" : 204,
+      "medianHandMS" : 8.0809167120605707,
+      "mirroredOf12" : 12,
+      "pass" : true,
+      "resolution" : [
+        640,
+        480
+      ],
+      "returnsToRest" : true,
+      "wrongArm" : 0
+    }
+  ],
+  "source" : "Public MediaPipe portrait and victory test images, translated at 20 fps. No camera."
+}

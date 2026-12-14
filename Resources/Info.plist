@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+    <key>CFBundleExecutable</key><string>FaceCapt</string>
+    <key>CFBundleIdentifier</key><string>local.nonabelian.FaceCapt</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleName</key><string>FaceCapt</string>
+    <key>CFBundleDisplayName</key><string>FaceCapt</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleIconFile</key><string>FaceCapt</string>
+    <key>CFBundleShortVersionString</key><string>2.2.0</string>
+    <key>CFBundleVersion</key><string>220</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSCameraUsageDescription</key><string>仅在启动面捕后使用所选摄像头，在这台 Mac 上识别面部关键点和可选的手势，驱动达妮娅。相机画面不会显示、保存或上传。</string>
+    <key>NSCameraUseContinuityCameraDeviceType</key><true/>
+    <key>NSHumanReadableCopyright</key><string>达妮娅 · 蓝铃午梦    |    FaceCaptKit</string>
+</dict></plist>

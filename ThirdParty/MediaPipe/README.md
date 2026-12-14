@@ -1,0 +1,7 @@
+# MediaPipe Face Landmarker
+
+Copyright 2023 The MediaPipe Authors. Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The Face Mesh V2 and Blendshape V2 model components originate from [Google's float16/1 face_landmarker.task](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task). SHA-256 `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`. Model cards for [Face Mesh](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf) and [Blendshape](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Blendshape%20V2.pdf) describe the source models.
+
+Changes in FaceCapt are conversion from TFLite to Core ML FP16, omitting the tongue output, expressing 1×1 projections as linear layers, and moving coordinate normalization into Swift. The 146 input indices and the output order in `Expressions.swift` and `Measurements.swift` use [Google's graph definition](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/cc/vision/face_landmarker/face_blendshapes_graph.cc). Contour index sequences in `Skeleton.swift` follow [MediaPipe's connection data](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/python/solutions/face_mesh_connections.py), reorganized into polylines. The application does not bundle MediaPipe's native runtime, test pictures, person recordings or the detector network.

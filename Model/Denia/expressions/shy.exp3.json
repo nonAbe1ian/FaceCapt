@@ -1,0 +1,42 @@
+{
+  "FadeInTime" : 0.245,
+  "FadeOutTime" : 0.245,
+  "Parameters" : [
+    {
+      "Blend" : "Multiply",
+      "Id" : "ParamEyeLOpen",
+      "Value" : 0.72999999999999998
+    },
+    {
+      "Blend" : "Multiply",
+      "Id" : "ParamEyeROpen",
+      "Value" : 0.72999999999999998
+    },
+    {
+      "Blend" : "Add",
+      "Id" : "ParamEyeBallX",
+      "Value" : -0.73999999999999999
+    },
+    {
+      "Blend" : "Add",
+      "Id" : "ParamEyeBallY",
+      "Value" : -0.64000000000000001
+    },
+    {
+      "Blend" : "Add",
+      "Id" : "ParamBrowAngle",
+      "Value" : -0.40000000000000002
+    },
+    {
+      "Blend" : "Add",
+      "Id" : "ParamMouthForm",
+      "Value" : 0.57999999999999996
+    },
+    {
+      "Blend" : "Add",
+      "Id" : "ParamCheek",
+      "Value" : 1
+    }
+  ],
+  "Type" : "Live2D Expression"
+}

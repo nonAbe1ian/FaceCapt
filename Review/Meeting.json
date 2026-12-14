@@ -1,0 +1,54 @@
+{
+  "system": "macOS 26.7.3 arm64",
+  "device": "VirtualCamera4Mac 0.0.7",
+  "transport": "CMIO sink, AVFoundation virtual-only receiver",
+  "resolution": [
+    1280,
+    720
+  ],
+  "physicalCameraOpened": false,
+  "liveMeetingTested": false,
+  "consumer": "Tests/MeetingCheck.swift",
+  "current": {
+    "version": "2.2.0",
+    "opaqueIOSurfacePoses": 4,
+    "poses": [
+      "calibrated rest",
+      "wink + peace",
+      "surprised + finger heart",
+      "laugh + heart"
+    ],
+    "publisherActiveFrames": 101,
+    "staticRefreshesDuring1_34s": 5,
+    "stopped": true,
+    "sendTest": "PASS",
+    "readback": "Skipped because the rebuilt standalone probe had no existing camera permission."
+  },
+  "priorReadback": {
+    "version": "2.1.0",
+    "sameTransport": true,
+    "publisherActiveFrames": 101,
+    "staticRefreshesDuring1_34s": 5,
+    "receiverFrames": 142,
+    "poses": [
+      "illustration rest",
+      "wink + peace",
+      "surprised + finger heart",
+      "laugh + heart"
+    ],
+    "matchingFrames": [
+      24,
+      26,
+      26,
+      66
+    ],
+    "minimumMeanSampledRGBDelta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "stopped": true,
+    "test": "PASS"
+  }
+}
