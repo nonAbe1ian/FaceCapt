@@ -6,12 +6,12 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 8
     steps:
-      - name: Download and verify FaceCapt 2.2.0
+      - name: Download and verify FaceCapt 2.3.0
         shell: pwsh
         run: |
-          $url = 'https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.2.0/FaceCapt-2.2.0-Windows-x64.zip'
+          $url = 'https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.0/FaceCapt-2.3.0-Windows-x64.zip'
           Invoke-WebRequest $url -OutFile app.zip
-          if ((Get-FileHash app.zip).Hash -ne '5a423e261741240421bfbe87c9c9f5de37e8a6dd176b66b9e33086cd125bf162') { throw 'Checksum mismatch' }
+          if ((Get-FileHash app.zip).Hash -ne '561f1bc9a7b565f0c29ba70fa6bd00ec155f55f3f31738e5a1b863690f5a0ba6') { throw 'Checksum mismatch' }
           Expand-Archive app.zip -DestinationPath 'Portable test'
           Get-ChildItem 'Portable test/FaceCapt'
       - name: Prepare a WebView2 test environment
@@ -93,6 +93,10 @@ jobs:
             Show-FaceCaptControls
             $ready=Find-FaceCaptControl '启动面捕'
             Write-Host "Renderer ready" $ready.Current.IsEnabled
+            Invoke-FaceCaptButton '模型'
+            $picker=Find-FaceCaptControl '导入 Live2D 模型文件夹'
+            Write-Host "Live2D folder importer ready" $picker.Current.IsEnabled
+            Invoke-FaceCaptButton '完成'
             Invoke-FaceCaptButton '动作演示'
             Show-FaceCaptControls
             $demo=Find-FaceCaptControl '退出演示'
