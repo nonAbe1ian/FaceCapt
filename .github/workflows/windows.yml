@@ -57,7 +57,7 @@ jobs:
           function Show-FaceCaptControls {
             $items=$win.FindAll($scope,$any)
             $names = foreach ($item in $items) {
-              if ($item.Current.Name) { $item.Current.Name }
+              if ($item.Current.Name -and $item.Current.Name -notin @('•','✦')) { $item.Current.Name }
             }
             Write-Host "FaceCapt controls:" ($names -join ' / ')
           }
@@ -72,7 +72,7 @@ jobs:
             Write-Host "Renderer ready" $ready.Current.IsEnabled
             Invoke-FaceCaptButton '动作演示'
             Show-FaceCaptControls
-            $demo=Find-FaceCaptControl '演示中'
+            $demo=Find-FaceCaptControl '退出演示'
             Write-Host "Demo status" $demo.Current.Name
             Invoke-FaceCaptButton '会议'
             Invoke-FaceCaptButton '打开会议画面'
