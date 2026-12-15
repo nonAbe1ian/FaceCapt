@@ -11,6 +11,19 @@
 
 ![模型导入入口和内置角色](FaceCapt.png)
 
+## 可选模型 · 莫宁「星轨针织」
+
+[下载模型包](https://github.com/nonAbe1ian/FaceCapt/releases/download/mornye-v1.0.0/Mornye-Live2D.zip) · [12 秒动作演示](https://github.com/nonAbe1ian/FaceCapt/releases/download/mornye-v1.0.0/Mornye-Demo.mp4) · [90 层 PSD 与建模源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/mornye-v1.0.0/Mornye-Editable.zip) · [版本与校验值](https://github.com/nonAbe1ian/FaceCapt/releases/tag/mornye-v1.0.0)
+
+《鸣潮》莫宁的非官方常服二创，支持转头、眨眼、口型、手势与后发摆动。解压模型包，在「模型 → 导入 Live2D 模型文件夹」中选择 `Mornye` 即可。达妮娅仍是内置角色，可随时切换。
+
+<details>
+<summary>查看莫宁的常服和手势预览</summary>
+
+![莫宁的正面、比耶、指尖心、比心、挥手与转脸](Mornye.png)
+
+</details>
+
 ## 导入 Live2D 模型
 
 1. 解压可信来源的模型包，保留 `.model3.json`、它引用的 `.moc3` 和所有 PNG 贴图的相对目录。无需把文件放进 FaceCapt 安装目录。
