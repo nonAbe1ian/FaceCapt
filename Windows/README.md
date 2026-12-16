@@ -1,6 +1,6 @@
 # FaceCapt for Windows
 
-[下载已构建的 ZIP](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/FaceCapt-2.3.2-Windows-x64.zip) · [快速使用说明](Guide.txt) · [依赖来源](Notices.md)
+[下载已构建的 ZIP](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.3/FaceCapt-2.3.3-Windows-x64.zip) · [快速使用说明](Guide.txt) · [依赖来源](Notices.md)
 
 目标环境为 Windows 10 22H2 或 Windows 11 x64，支持 WebGL 2 和相机访问。解压完整文件夹后双击 FaceCapt.exe。系统 WebView2 不可用时会尝试用默认浏览器打开本地页面，也可以直接用 Edge 或 Chrome 打开 Runtime/index.html。
 
@@ -23,7 +23,7 @@ Tools/Portable/mac.sh
 Tools/Portable/checksums.sh
 ```
 
-Windows/build.sh 生成 Delivery/FaceCapt-2.3.2-Windows-x64.zip。Tools/Portable/mac.sh 使用已签名的 FaceCapt.app 并附带独立的上游扩展，重新解包并验证两个签名和模型。两个平台的[完整源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/FaceCapt-2.3.2-Source.zip)随版本一起发布。
+Windows/build.sh 生成 Delivery/FaceCapt-2.3.3-Windows-x64.zip。Tools/Portable/mac.sh 使用已签名的 FaceCapt.app 并附带独立的上游扩展，重新解包并验证两个签名和模型。两个平台的[完整源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.3/FaceCapt-2.3.3-Source.zip)随版本一起发布。
 
 ## 从发行归档复测
 
@@ -32,7 +32,7 @@ Windows/build.sh 生成 Delivery/FaceCapt-2.3.2-Windows-x64.zip。Tools/Portable
 ```sh
 Tools/get-fixtures.sh
 ffmpeg -loglevel error -i Build/ExpressionFixtures/default.wmv -t 18 -vf 'scale=640:480,fps=15' -pix_fmt yuv420p -y Build/Windows/camera.y4m
-python3 -m zipfile -e Delivery/FaceCapt-2.3.2-Windows-x64.zip Build/PortableCheck/Windows
+python3 -m zipfile -e Delivery/FaceCapt-2.3.3-Windows-x64.zip Build/PortableCheck/Windows
 node Windows/test.cjs Build/PortableCheck/Windows/FaceCapt/Runtime
 node Windows/import-test.cjs Build/PortableCheck/Windows/FaceCapt/Runtime
 ```

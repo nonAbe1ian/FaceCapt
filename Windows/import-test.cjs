@@ -80,6 +80,22 @@ const {pathToFileURL}=require('node:url');
           const expected=await p.evaluate(()=>config.frames[75].slice(-2));
           assert.deepEqual(values,expected);
           console.log('Body and hair follow reached the meeting window',values);
+          const margin=await out.evaluate(()=>{
+            const gl=document.querySelector('canvas').getContext('webgl2');
+            const strip=new Uint8Array(1280*96*4);
+            let gap=96;
+            for(const z of [1,1.37])for(let k=0;k<16;k++){
+              render({...config.rest,bodyLift:1,companionTime:2,roll:k&1?30:-30,yaw:k&2?30:-30,
+                pitch:k&4?27:-27,antenna:k&8?1:-1,antennaEnd:k&8?-1:1,plume:1},z,true);
+              gl.readPixels(0,720-96,1280,96,gl.RGBA,gl.UNSIGNED_BYTE,strip);
+              for(let i=strip.length-1;i>0;i-=4)if(strip[i]>46){
+                gap=Math.min(gap,95-Math.floor(i/(1280*4)));break;
+              }
+            }
+            paint();return gap;
+          });
+          assert(margin>=4 && margin<96,'Cropped upper edge or empty frame');
+          console.log('720p minimum top clearance',margin,'px');
         }
         await p.evaluate(()=>stop());
         console.log('Verified companion animation, neutral mouth and paused meeting output');

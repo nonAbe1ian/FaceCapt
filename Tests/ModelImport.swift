@@ -40,6 +40,32 @@ import FaceCaptKit
                 let trailing=zip(lag,a).filter{$0 != $1}.count
                 print("Vertical travel and independent lag",travel,trailing)
                 precondition(travel>10000 && trailing>2000)
+                // Raise the shoulders while tilting and looking up and
+                // down. Even the eartips must fit at both zoom settings.
+                let wide=try renderer.target(1280,720)
+                var bytes=[UInt8](repeating:0,count:1280*720*4)
+                for z:Float in [1,1.39] {
+                    var minGap=720
+                    for k in 0..<128 {
+                        var q=Pose()
+                        q.bodyLift=1
+                        q.companionTime=k&64==0 ? 0:2
+                        q[.roll]=k&1==0 ? 30:-30
+                        q[.yaw]=k&2==0 ? 30:-30
+                        q[.pitch]=k&4==0 ? 27:-27
+                        q[.antenna]=k&8==0 ? 1:-1
+                        q[.antennaEnd]=k&16==0 ? 1:-1
+                        q[.plume]=k&32==0 ? 1:-1
+                        let cmd=try renderer.render(q,to:wide,framing:.upper(1280,720,zoom:z))
+                        cmd.waitUntilCompleted()
+                        if let e=cmd.error {throw e}
+                        bytes.withUnsafeMutableBytes{renderer.read(wide,into:$0.baseAddress!)}
+                        guard let i=stride(from:3,to:bytes.count,by:4).first(where:{bytes[$0]>46}) else {throw FaceError.renderer}
+                        minGap=min(minGap,i/(4*1280))
+                    }
+                    print("720p minimum top clearance in 128 poses",minGap,"px at zoom",z)
+                    precondition(minGap>=4)
+                }
             }
         }
         let builtin=URL(fileURLWithPath:"Model/Denia")

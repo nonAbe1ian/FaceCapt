@@ -58,6 +58,7 @@ async function makeRenderer(canvas,pack=null) {
   });
   const keys=ids.map(id=>id.toLowerCase().replace(/[-_ ]/g,''));
   const companion=!!pack && keys.includes('parambreath') && keys.includes('paramorbittail');
+  const tracksBodyLift=companion && keys.includes('parambodylift');
   const bindings=ids.map((id,i)=>{
     if(companion && keys[i]==='parambodylift') return ['bodyLift','signed'];
     if(companion && keys[i]==='paramhairbounce') return ['hairBounce','signed'];
@@ -162,7 +163,9 @@ async function makeRenderer(canvas,pack=null) {
     const h=Math.min(height,width*1.22);
     const scale=h*(1240/1748)*zoom, cy=h*((clean?.397:.45)+.174*(zoom-1))+(height-h)*.5;
     if(pack) {
-      const top=clean?.025:.10;
+      // Same fixed headroom as Metal. Do not recenter on each frame.
+      const headroom=tracksBodyLift?Math.min(.10,.05*zoom):.025;
+      const top=clean?headroom:.10;
       const unit=Math.min((1-top-.025)*height/(y1-y0),.96*width/(x1-x0))*zoom;
       gl.uniform4f(view,2*unit/width,2*unit/height,-(x1+x0)*unit/width,1-2*(top+y1*unit/height));
     } else gl.uniform4f(view,2*scale/width,2*scale/height,0,1-2*cy/height);

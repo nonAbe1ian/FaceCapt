@@ -170,6 +170,7 @@ final class DeniaModel {
     let origin:SIMD2<Float>
     let mappedCount:Int
     let companionRestOpening:Double?
+    let tracksBodyLift:Bool
     private(set) var order:[Int]
 
     convenience init(at path:URL) throws {
@@ -204,6 +205,7 @@ final class DeniaModel {
         }
         let keys=Set(ids.map(Axis.normalizedID))
         let hasCompanion = !builtin && keys.contains("paramorbittail") && keys.contains("parambreath")
+        tracksBodyLift=hasCompanion && keys.contains("parambodylift")
         let mapping=try ids.enumerated().map{try Binding($0.element,$0.offset,model,package,builtin,hasCompanion)}
         bindings=mapping; mappedCount=mapping.filter{$0.mapped}.count
         if hasCompanion {

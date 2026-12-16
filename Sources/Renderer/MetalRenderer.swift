@@ -213,7 +213,10 @@ public final class MetalRenderer {
         if !model.builtin {
             let w=Float(target.width), h=Float(target.height)
             let zoom=max(1,framing.scale/(h*(1240/1748)))
-            let top:Float=present==nil ? 0.025:0.10
+            // Reserve a fixed travel envelope at a given zoom. Measuring
+            // the current pose here would cancel the vertical animation.
+            let headroom:Float=model.tracksBodyLift ? min(0.10,0.05*zoom):0.025
+            let top:Float=present==nil ? headroom:0.10
             let clearance:Float=model.companionRestOpening==nil ? 0.96:0.84
             let scale=min((1-top-0.025)*h/box.w,clearance*w/box.z)*zoom
             clip=Framing(scale:scale,cx:w*0.5-box.x*scale,cy:h*top+box.y*scale).transform(target.width,target.height)
