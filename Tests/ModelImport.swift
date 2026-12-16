@@ -27,6 +27,20 @@ import FaceCaptKit
             let changed=zip(a,b).filter{$0 != $1}.count
             print(path.lastPathComponent,renderer.layerNames.count,"meshes",renderer.mappedParameterCount,"bindings",changed,"changed channel values")
             if renderer.mappedParameterCount>0 {precondition(changed>50)}
+            if renderer.layerNames.contains("CheekLockR") && renderer.layerNames.contains("OrbitEarL") {
+                var y=Pose()
+                y.bodyLift=1
+                let high=try pixels(y)
+                y.bodyLift = -1
+                let low=try pixels(y)
+                y.bodyLift=0
+                y.hairBounce=1
+                let lag=try pixels(y)
+                let travel=zip(high,low).filter{$0 != $1}.count
+                let trailing=zip(lag,a).filter{$0 != $1}.count
+                print("Vertical travel and independent lag",travel,trailing)
+                precondition(travel>10000 && trailing>2000)
+            }
         }
         let builtin=URL(fileURLWithPath:"Model/Denia")
         try render(builtin)

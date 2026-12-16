@@ -14,6 +14,13 @@ function bindingFor(id,groups) {
 }
 function parameter([key,mode],p,low,rest,high) {
   if(key===null) return rest;
+  if(mode==='hover'||mode==='starTail') {
+    const t=p.companionTime;
+    if(!Number.isFinite(t)) return rest;
+    const phase=(t%8)*Math.PI/4;
+    const m=mode==='hover'?.5-.5*Math.cos(2*phase):.56*Math.sin(3*phase)+.25*Math.sin(5*phase);
+    return rest+m*(m<0?rest-low:high-rest);
+  }
   let v=p[key]??config.rest[key];
   const limit=x=>Math.max(low,Math.min(high,x));
   switch(mode) {
@@ -44,12 +51,19 @@ async function makeRenderer(canvas,pack=null) {
   if(count<0) throw Error('暂不支持含离屏合成的模型。请使用兼容导出版本。');
   if(!count) throw Error('模型不完整或版本不受支持。请检查 .moc3 和贴图。');
   const n=w.parameterCount();
-  const bindings=Array.from({length:n},(_,i)=>{
+  const ids=Array.from({length:n},(_,i)=>{
     const addr=w.name(i),end=raw.indexOf(0,addr);
     if(!addr || end<addr || end-addr>256) throw Error('参数名称无效。');
-    const id=new TextDecoder().decode(raw.subarray(addr,end));
-    if(pack) return bindingFor(id,pack.groups);
-    return [config.names[id]??null,'direct'];
+    return new TextDecoder().decode(raw.subarray(addr,end));
+  });
+  const keys=ids.map(id=>id.toLowerCase().replace(/[-_ ]/g,''));
+  const companion=!!pack && keys.includes('parambreath') && keys.includes('paramorbittail');
+  const bindings=ids.map((id,i)=>{
+    if(companion && keys[i]==='parambodylift') return ['bodyLift','signed'];
+    if(companion && keys[i]==='paramhairbounce') return ['hairBounce','signed'];
+    if(companion && keys[i]==='parambreath') return ['companionTime','hover'];
+    if(companion && keys[i]==='paramorbittail') return ['companionTime','starTail'];
+    return pack ? bindingFor(id,pack.groups) : [config.names[id]??null,'direct'];
   });
   const floats=(offset,len)=>new Float32Array(memory,offset,len);
   const values=floats(w.values(),n),lo=floats(w.low(),n),hi=floats(w.high(),n),rest=floats(w.defaults(),n);
@@ -189,6 +203,11 @@ async function makeRenderer(canvas,pack=null) {
       else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       mesh(l,a,false);
     }
+  }
+  if(companion) {
+    const i=bindings.findIndex(([key])=>key==='open');
+    draw.restOpening=i<0?0:Math.max(0,Math.min(1,(rest[i]-lo[i])/Math.max(.0001,hi[i]-lo[i])));
+    draw.companionStart=performance.now()/1000;
   }
   draw.mapped=bindings.filter(([key])=>key!==null).length;
   draw.meshes=count;

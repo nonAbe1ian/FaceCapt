@@ -254,7 +254,7 @@ $('timeline').oninput=()=>{pause(true);seek(Number($('timeline').value));};
 // Share a local model key and pose, never camera pixels.
 function sendOutput(p) {
   if(outputState!=='ready') return;
-  const msg='pose:'+JSON.stringify([config.keys.map(k=>p[k]),zoom,modelId]);
+  const msg='pose:'+JSON.stringify([config.keys.map(k=>p[k]),zoom,modelId,p.companionTime]);
   if(native) native.postMessage(msg);
   else if(popup && !popup.closed) popup.postMessage(msg,'*');
   else outputEvent('closed');
@@ -385,12 +385,23 @@ function tick(ms) {
     if(target>=0 && target%config.frames.length!==index) seek(target);
   }
   if(live() && (manual || palms.length || arms.arms.some(a=>a.height)) && ms-lastPaint>=32) dirty=true;
+  const companion=draw.restOpening!==undefined;
+  if(companion && mode==='idle' && ms-lastPaint>=1000/24-1) dirty=true;
   if(dirty || now<until) {
     const dt=clamp((ms-lastPaint)/1000,0,.12);
     lastPaint=ms;dirty=false;
     let p={...(live()?livePose:config.rest)};
     if(demo()) config.keys.forEach((k,i)=>p[k]=config.frames[index][i]);
     else if(live()) hair.apply(p,dt);
+    if(companion) {
+      // Both windows share a playhead. Paused demos must keep the pet still.
+      p.companionTime=demo()?index/config.fps:Math.max(0,now-draw.companionStart);
+      if(mode==='idle') {
+        const frame=config.companionIdle[Math.floor(p.companionTime*config.fps)%config.companionIdle.length];
+        config.keys.forEach((k,i)=>p[k]=frame[i]);
+        p.open=draw.restOpening;
+      }
+    }
     const fixed=manual && !(live() && follow());
     if(!demo() || fixed) {
       const signs=[0,0,0];

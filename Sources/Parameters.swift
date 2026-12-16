@@ -165,6 +165,55 @@ public struct Pose: Sendable {
         }
     }
     public init() {}
+    /// A shared playhead for optional companion motions. Zero is the
+    /// imported model's exact rest pose. This is not a tracking input.
+    public var companionTime:Double=0
+    /// Positive means rising in the camera frame. Neither field is an angle.
+    /// Keeping these outside the built-in axis list preserves older models.
+    public var bodyLift:Double=0
+    public var hairBounce:Double=0
+    public static func companionStandby(seconds:Double,restOpening:Double)->Self {
+        var p=Self()
+        let t=seconds.isFinite ? max(0,seconds):0
+        p.companionTime=t
+        p.cornerLift=0
+        p[.open]=clamp(restOpening)
+        let v=t.truncatingRemainder(dividingBy:12)
+        func blink(_ when:Double)->Double {
+            smoothstep(when-0.105,when,v)*smoothstep(when+0.16,when+0.035,v)
+        }
+        let closing=blink(2.31)+blink(6.35)+blink(6.78)+blink(10.52)
+        p[.eyeR]=1-closing
+        p[.eyeL]=1-closing
+        let w=v*Double.pi/6
+        p[.pitch]=0.65*sin(3*w)
+        p[.roll]=1.05*sin(2*w)
+        p[.yaw]=1.34*sin(w)
+        p[.eyeX]=0.065*sin(2*w)+0.19*smoothstep(3.15,3.33,v)*smoothstep(4.76,4.57,v)
+        p[.eyeY]=0.031*sin(2*w)+0.14*smoothstep(3.14,3.32,v)*smoothstep(4.73,4.56,v)
+        p[.rear]=0.043*sin(w*3)
+        p[.waveR]=0.065*sin(w*2)
+        p[.waveL]=0.048*sin(w*3)
+        p[.tipL]=0.10*sin(w*2)
+        p[.tipR]=0.13*sin(w*2)
+        p.bodyLift=0.105*sin(2*w)-0.055*sin(4*w)
+        p.hairBounce=0.053*sin(3*w)-0.029*sin(5*w)
+        p[.fringe]=0.155*sin(w*3)
+        p[.fringeR]=0.12*sin(3*w)+0.042*sin(5*w)
+        p[.fringeL]=0.14*sin(3*w)-0.036*sin(4*w)
+        p[.templeR]=0.16*sin(2*w)+0.093*sin(3*w)
+        p[.templeL]=0.21*sin(2*w)-0.047*sin(4*w)
+        p[.curl]=0.089*sin(2*w)
+        p[.ringL]=0.075*sin(2*w)+0.037*sin(3*w)
+        p[.fibreR]=0.082*sin(w*3)
+        p[.fibreL]=0.063*sin(w*3)
+        p[.loopR]=0.071*sin(w*2)
+        p[.loopL]=0.081*sin(w*2)
+        p[.tail]=0.112*sin(w*3)
+        p[.pendant]=0.093*sin(w*3)
+        p[.crystal]=0.11*sin(w*4)
+        return p
+    }
     /// Tune the live expressive range without changing speech, blinking,
     /// gaze, head, hair or hand motion. Apply before manual expressions.
     public func adjustingExpressionSensitivity(_ gain:Double) -> Self {

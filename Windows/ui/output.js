@@ -23,8 +23,9 @@ async function selectOutput(id) {
 }
 function update({data}) {
   if(typeof data!=='string'||!data.startsWith('pose:'))return;
-  const [values,zoom,id]=JSON.parse(data.slice(5));
+  const [values,zoom,id,companionTime]=JSON.parse(data.slice(5));
   last=[Object.fromEntries(config.keys.map((k,i)=>[k,values[i]])),zoom];
+  if(Number.isFinite(companionTime))last[0].companionTime=companionTime;
   if(id!==requested)selectOutput(id);else paint();
 }
 if(host)host.addEventListener('message',update);

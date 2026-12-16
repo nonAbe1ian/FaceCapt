@@ -1,4 +1,4 @@
-# FaceCapt 2.3.0 for Windows
+# FaceCapt 2.3.2 for Windows
 
 - [Purism Core 1.1.0](https://github.com/SakuraMotion/PurismCore), Sakura Motion Project, MIT. Compiled to WebAssembly with a FaceCapt adapter. See Purism-LICENSE.txt.
 - [MediaPipe Tasks Vision 1.4.0](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/1.4.0), Copyright The MediaPipe Authors, Apache-2.0. The JS loader, Wasm and models are packaged for offline use. See MediaPipe-LICENSE.txt and MediaPipe-NOTICE.txt.

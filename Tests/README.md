@@ -68,3 +68,13 @@ Build/MeetingCheck
 默认会议测试只渲染离屏纹理。需要确认虚拟设备空闲后，才使用 `Build/MeetingCheck --send` 进行本机写入。需要独立回读时可运行 `Tools/meeting-test.sh --probe` 后打开生成的测试程序。它只会连接名称和 UID 均匹配的虚拟设备，系统可能单独请求相机授权。
 
 安装 psd-tools 后可用 `python3 Tests/validate_asset.py` 检查 PSD、PNG、模型和表情文件的对应关系。运行 `Tools/release.sh` 会组装当前发布包、解压、核验签名和模型一致性，并链接 SDK 示例。运行时无需执行这些开发工具。
+
+## 藤岛慈 · 上下跟随与回弹
+
+使用合成的 478 点数据检查抬升、回落、丢失追踪、重新校准、镜像和俯仰。第二条命令生成同时供 Windows 测试读取的轨迹。先构建 Windows 播放器以生成配置表。
+
+~~~sh
+swiftc -O -whole-module-optimization -module-cache-path Build/SwiftCache Sources/*.swift Sources/Capture/{FaceFrame,Measurements,Solver}.swift Tests/{FaceSignals,VerticalFollow}.swift -o Build/TestHeight
+Build/TestHeight Build/Height.json
+node Windows/vertical-test.cjs Build/Windows/config.json Build/Height.json
+~~~

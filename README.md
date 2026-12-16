@@ -4,12 +4,31 @@
 
 | 系统 | 下载便携包 | 解压后启动 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [Windows 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.0/FaceCapt-2.3.0-Windows-x64.zip) | 选择「全部解压」，保留 Runtime 文件夹，双击 FaceCapt.exe |
-| macOS 14 起，Apple 芯片 | [Mac 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.0/FaceCapt-2.3.0-macOS-arm64.zip) | 将 FaceCapt.app 拖到「应用程序」后打开 |
+| Windows 10 / 11 x64 | [Windows 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/FaceCapt-2.3.2-Windows-x64.zip) | 选择「全部解压」，保留 Runtime 文件夹，双击 FaceCapt.exe |
+| macOS 14 起，Apple 芯片 | [Mac 版](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/FaceCapt-2.3.2-macOS-arm64.zip) | 将 FaceCapt.app 拖到「应用程序」后打开 |
 
-[下载 2.3.0 完整源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/v2.3.0/FaceCapt-2.3.0-Source.zip) · [从源码构建](#从源码构建) · [全部版本与校验值](https://github.com/nonAbe1ian/FaceCapt/releases) · [FaceCapt 项目](https://github.com/users/nonAbe1ian/projects/1)
+[下载 2.3.2 完整源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/FaceCapt-2.3.2-Source.zip) · [从源码构建](#从源码构建) · [全部版本与校验值](https://github.com/nonAbe1ian/FaceCapt/releases) · [FaceCapt 项目](https://github.com/users/nonAbe1ian/projects/1)
 
 ![模型导入入口和内置角色](FaceCapt.png)
+
+## 可选模型 · 藤岛慈「苏打电波」
+
+[下载模型 1.1.0](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/MegumiIris-Live2D.zip) · [12 秒分层演示](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/MegumiIris-Layers.mp4) · [16 秒动作演示](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/MegumiIris-Demo.mp4) · [105 层 PSD 与建模源码](https://github.com/nonAbe1ian/FaceCapt/releases/download/megumi-v1.1.0/MegumiIris-Editable.zip) · [版本与校验值](https://github.com/nonAbe1ian/FaceCapt/releases/tag/megumi-v1.1.0)
+
+莲之空女学院学园偶像俱乐部藤岛慈的非官方同人模型。虹膜参考[官方角色页](https://www.lovelive-anime.jp/hasunosora/103-105/member/06/)的蓝紫与浅紫配色。默认闭口浅笑，上眼睑弧线更圆，眼尾稍稍下移。
+
+1.1.0 把刘海、贴脸卷发、耳侧碎发和长鬓发分成 17 束。抬身时发尾和肩上的双层荷叶边会稍晚跟上，停下后轻轻回弹。双手始终握着手柄。浮游猫会跟着眨眼、动耳朵、抬爪和摆尾。
+
+解压模型包，在「模型 → 导入 Live2D 模型文件夹」中选择 `MegumiIris`。在 FaceCapt 2.3.2 中保持平常的坐姿完成校准。稍微坐高或坐低，头、肩和手柄会一起升降。换坐姿后可以重新校准。按 ⌘D（Windows 按 Ctrl+D）试动作，无需打开摄像头。
+
+<details>
+<summary>查看藤岛慈的发束拆分与表情</summary>
+
+![实际模型的全身、面部与 17 束前发](MegumiIris-Layers.png)
+
+![藤岛慈与浮游猫的默认表情和六个动作示例](MegumiIris.png)
+
+</details>
 
 ## 可选模型 · 莫宁「星轨针织」
 
@@ -53,7 +72,7 @@ Windows 需要支持 WebGL 2 的图形环境。启动程序使用系统 WebView2
 
 ## 从源码构建
 
-两端都在 **Apple 芯片 Mac** 上构建。运行环境见上方下载表。下载源码 ZIP 并解压，或用 Git 获取仓库。
+两端都在 **Apple 芯片 Mac** 上构建。运行环境见上方下载表。如需编译 2.3.2，请下载本页配套源码 ZIP 并解压。也可以用 Git 获取主分支最新代码。
 
 ```sh
 git clone https://github.com/nonAbe1ian/FaceCapt.git
@@ -63,8 +82,8 @@ cd FaceCapt
 | 目标 | 从仓库根目录执行 | 产物 |
 | --- | --- | --- |
 | macOS 14+ | `./build.sh` | `FaceCapt.app`，内含 FaceCaptKit.framework |
-| Windows x64 | `./Windows/build.sh` | `Delivery/FaceCapt-2.3.0-Windows-x64.zip` |
-| macOS 便携包 | 编译 Mac 版后运行 `./Tools/Portable/mac.sh` | `Delivery/FaceCapt-2.3.0-macOS-arm64.zip` |
+| Windows x64 | `./Windows/build.sh` | `Delivery/FaceCapt-2.3.2-Windows-x64.zip` |
+| macOS 便携包 | 编译 Mac 版后运行 `./Tools/Portable/mac.sh` | `Delivery/FaceCapt-2.3.2-macOS-arm64.zip` |
 
 Mac 版需要 Apple Command Line Tools，已附 Core ML 模型，可离线编译。Windows 版还需要 Python 3.10+，首次交叉编译会下载并校验 Zig、WebView2 SDK、MediaPipe 和识别模型。Mac 便携包脚本会下载并校验可选的虚拟摄像头组件。两个压缩包都生成后可运行 `./Tools/Portable/checksums.sh`。
 
@@ -75,7 +94,7 @@ Mac 版需要 Apple Command Line Tools，已附 Core ML 模型，可离线编译
 - [macOS 程序入口](Sources/App/main.swift) · [摄像头与表情解算](Sources/Capture) · [Metal 渲染](Sources/Renderer) · [FaceCaptKit](Sources/Kit) · [SDK 示例](Samples)
 - [Windows 构建与测试](Windows/README.md) · [Win32 窗口](Windows/host/FaceCapt.c) · [WebGL 界面和追踪](Windows/ui) · [WebAssembly 接口](Windows/rig.c)
 - [动作和表情参数](Sources)由两端共用。[Windows 导出器](Windows/Export.swift)生成参数表、物理配置和演示帧。两端使用同一套[角色模型](Model/Denia)。
-- [测试与复现](Tests/README.md) · [Windows 发布包启动测试](.github/workflows/windows.yml) · [第三方组件](ThirdParty) · [Windows 依赖说明](Windows/Notices.md)
+- [测试与复现](Tests/README.md) · [Windows 2.3.0 旧版启动测试](.github/workflows/windows.yml) · [第三方组件](ThirdParty) · [Windows 依赖说明](Windows/Notices.md)
 
 ### 重制角色模型
 

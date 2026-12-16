@@ -27,6 +27,27 @@ extension Pose {
     }
 }
 
+// A damped vertical carriage followed by a softer suspended mass. The
+// relative displacement drives trailing hair and cloth, never the grip.
+struct VerticalFollow {
+    private var height=0.0, velocity=0.0, tip=0.0, tipVelocity=0.0
+    mutating func advance(_ target:Double,dt:Double,pose:inout Pose) {
+        guard dt.isFinite,dt>=0,dt<=0.25,target.isFinite else {
+            self=Self();pose.bodyLift=0;pose.hairBounce=0;return
+        }
+        let n=max(1,Int(ceil(dt*120-1e-8))),h=dt/Double(n)
+        let goal=clamp(target,-1,1)
+        for _ in 0..<n {
+            velocity += ((goal-height)*169-22.1*velocity)*h
+            height += velocity*h
+            tipVelocity += ((height-tip)*67.24-9.35*tipVelocity)*h
+            tip += tipVelocity*h
+        }
+        pose.bodyLift=clamp(height,-1,1)
+        pose.hairBounce=clamp(1.37*(height-tip),-1,1)
+    }
+}
+
 private typealias Vector=SIMD2<Double>
 private struct Driver {
     var translation:Vector, tilt:Double
@@ -114,4 +135,3 @@ public struct HairMotion {
         }
     }
 }
-

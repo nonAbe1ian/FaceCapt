@@ -100,17 +100,22 @@ private final class Storage {
 }
 
 private struct Binding {
+    var mapped:Bool {axis != nil || mode=="hover" || mode=="starTail" || mode=="bodyLift" || mode=="hairBounce"}
     let axis:Axis?
     let low,high,rest:Float
     let mode:String
-    init(_ id:String,_ index:Int,_ model:OpaquePointer,_ package:ModelPackage,_ builtin:Bool) throws {
+    init(_ id:String,_ index:Int,_ model:OpaquePointer,_ package:ModelPackage,_ builtin:Bool,_ hasCompanion:Bool) throws {
         low=csmGetParameterMinimumValues(model)[index]
         high=csmGetParameterMaximumValues(model)[index]
         rest=csmGetParameterDefaultValues(model)[index]
         guard low.isFinite,high.isFinite,rest.isFinite,low<=high else {throw FaceError.malformed}
         if builtin {axis=Axis(rawValue:id);mode="direct";return}
         let key=Axis.normalizedID(id)
-        if let rule=Axis.externalBindings[key] {axis=rule.0;mode=rule.1}
+        if hasCompanion && key=="parambreath" {axis=nil;mode="hover"}
+        else if hasCompanion && key=="paramorbittail" {axis=nil;mode="starTail"}
+        else if hasCompanion && key=="parambodylift" {axis=nil;mode="bodyLift"}
+        else if hasCompanion && key=="paramhairbounce" {axis=nil;mode="hairBounce"}
+        else if let rule=Axis.externalBindings[key] {axis=rule.0;mode=rule.1}
         else if let group=package.groups.first(where:{$0.Name=="EyeBlink" && $0.Ids.contains(id)}) {
             axis=group.Ids.count==1 ? .eyeL:(group.Ids.first==id ? .eyeL:.eyeR)
             mode=group.Ids.count==1 ? "both":"eye"
@@ -119,7 +124,20 @@ private struct Binding {
         } else { axis=nil; mode="" }
     }
     func value(_ pose:Pose) -> Float {
-        guard let axis else {return rest}
+        guard let axis else {
+            if mode=="bodyLift" || mode=="hairBounce" {
+                let x=mode=="bodyLift" ? pose.bodyLift:pose.hairBounce
+                if !x.isFinite {return rest}
+                let u=Float(min(1,max(-1,x)))
+                return rest+u*(u<0 ? rest-low:high-rest)
+            }
+            guard (mode=="hover" || mode=="starTail"),pose.companionTime.isFinite else {return rest}
+            let phase=pose.companionTime.truncatingRemainder(dividingBy:8)*Double.pi/4
+            let m:Double
+            if mode=="hover" {m=0.5-0.5*cos(2*phase)}
+            else {m=0.56*sin(3*phase)+0.25*sin(5*phase)}
+            return rest + Float(m)*(m<0 ? rest-low:high-rest)
+        }
         var x=Float(pose[axis])
         switch mode {
         case "direct": return min(high,max(low,x))
@@ -151,6 +169,7 @@ final class DeniaModel {
     let width,height,ppu:Float
     let origin:SIMD2<Float>
     let mappedCount:Int
+    let companionRestOpening:Double?
     private(set) var order:[Int]
 
     convenience init(at path:URL) throws {
@@ -179,12 +198,18 @@ final class DeniaModel {
               width>0,height>0,ppu>0 else {throw FaceError.model}
         let n=Int(csmGetParameterCount(model))
         guard (0...4096).contains(n) else {throw FaceError.malformed}
-        var mapping=[Binding]()
-        for i in 0..<n {
+        let ids=try (0..<n).map{i -> String in
             guard let id=csmGetParameterIds(model)?[i] else {throw FaceError.malformed}
-            mapping.append(try Binding(String(cString:id),i,model,package,builtin))
+            return String(cString:id)
         }
-        bindings=mapping; mappedCount=mapping.filter{$0.axis != nil}.count
+        let keys=Set(ids.map(Axis.normalizedID))
+        let hasCompanion = !builtin && keys.contains("paramorbittail") && keys.contains("parambreath")
+        let mapping=try ids.enumerated().map{try Binding($0.element,$0.offset,model,package,builtin,hasCompanion)}
+        bindings=mapping; mappedCount=mapping.filter{$0.mapped}.count
+        if hasCompanion {
+            let mouth=mapping.first{$0.axis == .open}
+            companionRestOpening=mouth.map{Double(($0.rest-$0.low)/max(0.0001,$0.high-$0.low))} ?? 0
+        } else {companionRestOpening=nil}
         csmUpdateModel(model)
         let number=Int(csmGetDrawableCount(model))
         guard (1...4096).contains(number),csmGetLastError(model)==0 else {throw FaceError.model}

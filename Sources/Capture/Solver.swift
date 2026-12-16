@@ -11,11 +11,14 @@ public struct Solver {
     private var lastSeen: Double?
     private var filtered = Pose()
     private var hair = HairMotion()
+    private var carriage=VerticalFollow()
+    private var elevation=0.0
     private var didCloseL = false, didCloseR = false
 
     public mutating func calibrate() {
         readings.removeAll(keepingCapacity:true)
         calibrationStart = nil
+        elevation=0
         calibrating = true
     }
 
@@ -162,11 +165,19 @@ public struct Solver {
         if let m=data {
             lastSeen=now
             if calibrating { sample(m,now); target.cornerLift=0 }
-            if !calibrating { target=solve(m) }
+            if !calibrating {
+                target=solve(m)
+                let span=max(8,(m.faceHeight+zero.faceHeight)*0.5)
+                let delta=(zero.templeY-m.templeY)/span
+                // Quiet the first 1.2% of head-height jitter. Rising and
+                // dipping are independent of looking up and looking down.
+                elevation=tanh(copysign(max(0,abs(delta)-0.012),delta)*4.4)
+            } else {elevation=0}
         } else if let seen=lastSeen, now-seen<0.115 {
             target=filtered
         } else {
             didCloseL=false; didCloseR=false
+            elevation=0
             if calibrating { calibrationStart=nil; readings.removeAll(keepingCapacity:true) }
         }
         for a in Pose.expressions {
@@ -191,6 +202,7 @@ public struct Solver {
             filtered[a] += (1-exp(-rate*dt))*delta
             if abs(target[a]-filtered[a]) < 0.001 { filtered[a]=target[a] }
         }
+        carriage.advance(elevation,dt:dt,pose:&filtered)
         hair.apply(&filtered,dt:dt)
         return mirror ? filtered.reflected():filtered
     }

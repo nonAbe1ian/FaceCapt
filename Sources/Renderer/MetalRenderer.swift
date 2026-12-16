@@ -40,6 +40,7 @@ public final class MetalRenderer {
     private let queue: MTLCommandQueue
     private let pipelines:[MTLRenderPipelineState]
     public var mappedParameterCount:Int {model.mappedCount}
+    public var companionRestOpening:Double? {model.companionRestOpening}
     private let box:SIMD4<Float>
     private let writeMask, testMask: MTLDepthStencilState
     private let atlas: [MTLTexture]
@@ -213,7 +214,8 @@ public final class MetalRenderer {
             let w=Float(target.width), h=Float(target.height)
             let zoom=max(1,framing.scale/(h*(1240/1748)))
             let top:Float=present==nil ? 0.025:0.10
-            let scale=min((1-top-0.025)*h/box.w,0.96*w/box.z)*zoom
+            let clearance:Float=model.companionRestOpening==nil ? 0.96:0.84
+            let scale=min((1-top-0.025)*h/box.w,clearance*w/box.z)*zoom
             clip=Framing(scale:scale,cx:w*0.5-box.x*scale,cy:h*top+box.y*scale).transform(target.width,target.height)
         }
         draw.setVertexBuffer(xyz,offset:0,index:0)

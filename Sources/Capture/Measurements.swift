@@ -14,6 +14,7 @@ struct Measurements {
     var pull = 0.0, press = 0.0, stretch = 0.0
     var lookX = 0.0, lookY = 0.0
     var wide = 0.39
+    var templeY=0.0, faceHeight=0.0
     var full = false
 
     init() {
@@ -35,6 +36,10 @@ struct Measurements {
         let y=simd_normalize(vertical-x*simd_dot(x,vertical))
         let inPlane=hypot(x.x,x.y)
         guard inPlane>0.4, y.y>0.13 else { return nil }
+        // The paired temporal landmarks sit near the pitch pivot. Neither
+        // jaw opening nor eye movement changes the observed vertical centre.
+        templeY=(p[234].y+p[454].y+p[127].y+p[356].y)*0.25
+        faceHeight=height
         let deg = 180.0/Double.pi
         let x2 = FacePoint(x.x/inPlane,x.y/inPlane,0)
         let y2 = FacePoint(-x2.y,x2.x,0)
@@ -121,6 +126,8 @@ struct Measurements {
         // Use the user's own arc and mouth width, including a naturally
         // upturned lip. A universal cap causes permanent false positives.
         n.values[.open] = min(0.013,n.values[.open])
+        n.templeY=median { $0.templeY }
+        n.faceHeight=median { $0.faceHeight }
         n.wide=median { $0.wide }
         n.blinkL=min(0.44,median { $0.blinkL })
         n.blinkR=min(0.44,median { $0.blinkR })

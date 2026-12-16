@@ -16,6 +16,7 @@ public struct Demo {
     }
     private var hair=HairMotion()
     private var previous=0.0
+    private var carriage=VerticalFollow()
 
     public mutating func pose(at seconds:Double) -> Pose {
         let t=seconds.truncatingRemainder(dividingBy:Self.duration)
@@ -87,6 +88,9 @@ public struct Demo {
             let k=enter(7.22,9.1)
             p[.heartLift]=k;p[.heartX]*=k;p[.heartY]*=k
         }
+        let rise=0.42*left-0.32*talk-0.59*right+0.31*question+0.65*delight-0.41*focus
+        let bounce=0.33*beat(7.69,0.68,1)+0.27*beat(8.23,0.59,1)
+        carriage.advance(rise+bounce,dt:seconds-previous,pose:&p)
         hair.apply(&p,dt:seconds-previous)
         previous=seconds
         return p

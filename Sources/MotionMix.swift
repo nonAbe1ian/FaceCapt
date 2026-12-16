@@ -43,6 +43,7 @@ public struct MotionMix:Sendable,Equatable {
     public func apply(to pose:Pose) -> Pose {
         if enabled && levels.isEmpty {return pose}
         var result=pose
+        result.hairBounce *= enabled ? self[.longHair]:0
         for group in MovingPart.allCases {
             let weight=enabled ? self[group]:0
             if weight==1 {continue}

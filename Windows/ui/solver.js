@@ -27,6 +27,7 @@ function measure({p:points,scores,width,height}) {
   const mid=(...ids)=>times(ids.map(i=>p[i]).reduce(plus),1/ids.length);
   const gap=(i,j)=>dot(d(i,j),y2);
   const v={
+    templeY:mid(234,454,127,356)[1],faceHeight:h,
     yaw:atan2(x[2],flat)*deg,roll:-atan2(x[1],x[0])*deg,
     pitch:-atan2(y[2],dot(y,y2))*deg*.79+(dot(minus(mid(10,152),p[1]),y2)/h+.055)*33,
     eyeX:0,eyeY:0,slant:dot(minus(mid(336,107),mid(293,63)),y)/h,
@@ -66,9 +67,10 @@ function measure({p:points,scores,width,height}) {
 class Solver {
   constructor() {
     this.pose={...config.rest}; this.closed={}; this.lastSeen=-Infinity;
+    this.vertical={height:0,velocity:0,tip:0,speed:0};
     this.calibrate();
   }
-  calibrate() { this.zero=null; this.start=null; this.samples=[]; }
+  calibrate() { this.elevation=0; this.zero=null; this.start=null; this.samples=[]; }
   sample(v,t) {
     this.start??=t;
     const elapsed=t-this.start, readings=this.samples;
@@ -155,8 +157,12 @@ class Solver {
       this.lastSeen=t;
       if(!this.zero) this.sample(v,t);
       target=this.zero?this.solve(v):{...config.rest,form:-.38};
+      if(this.zero) {
+        const span=max(8,(v.faceHeight+this.zero.faceHeight)*.5);
+        this.elevation=Math.tanh(quiet((this.zero.templeY-v.templeY)/span,.012)*4.4);
+      }
     } else if(t-this.lastSeen<.115) target=this.pose;
-    else { this.closed={}; if(!this.zero) this.calibrate(); }
+    else { this.closed={}; this.elevation=0; if(!this.zero) this.calibrate(); }
     for(const k of config.keys.slice(0,15)) {
       const delta=target[k]-this.pose[k], a=abs(delta);
       let rate=8.8;
@@ -175,7 +181,15 @@ class Solver {
       const next=this.pose[k]+(1-exp(-rate*dt))*delta;
       this.pose[k]=abs(target[k]-next)<.001?target[k]:next;
     }
-    const p={...this.pose};
+    // Same bounded two-stage response as VerticalFollow on the Mac.
+    const s=this.vertical, steps=max(1,Math.ceil(dt*120-1e-8)), h=dt/steps;
+    for(let j=0;j<steps;j++) {
+      s.velocity+=((this.elevation-s.height)*169-22.1*s.velocity)*h;
+      s.height+=s.velocity*h;
+      s.speed+=((s.height-s.tip)*67.24-9.35*s.speed)*h;
+      s.tip+=s.speed*h;
+    }
+    const p={...this.pose,bodyLift:clamp(s.height,-1,1),hairBounce:clamp(1.37*(s.height-s.tip),-1,1)};
     if(mirror) {
       for(const k of ['yaw','roll','eyeX','smirk']) p[k]*=-1;
       [p.eyeL,p.eyeR]=[p.eyeR,p.eyeL]; [p.browL,p.browR]=[p.browR,p.browL];

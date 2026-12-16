@@ -46,6 +46,18 @@ const {pathToFileURL}=require('node:url');
           return data;
         }
         const a=pixels(config.rest),b=pixels({...config.rest,eyeL:0,eyeR:0,yaw:25,open:.9});
+        if(draw.meshes===105 && draw.restOpening!==undefined) {
+          if(draw.mapped!==50) throw Error('Incomplete 1.1 model bindings');
+          const up=pixels({...config.rest,bodyLift:1}),down=pixels({...config.rest,bodyLift:-1});
+          const sway=pixels({...config.rest,hairBounce:1});
+          const travel=up.filter((x,i)=>x!==down[i]).length;
+          const lag=sway.filter((x,i)=>x!==a[i]).length;
+          if(travel<2000 || lag<500)throw Error('No lift or secondary motion');
+        }
+        if(draw.restOpening!==undefined) {
+          const hover=pixels({...config.rest,companionTime:2});
+          if(!hover.some((x,i)=>x!==a[i])) throw Error('Companion did not move');
+        }
         return [a.filter(x=>x>50).length,a.filter((x,i)=>x!==b[i]).length,gl.getError()];
       });
       console.log('visible and changed channel counts, GL error',measured);
@@ -55,6 +67,23 @@ const {pathToFileURL}=require('node:url');
       const out=await outPromise;
       await p.waitForFunction(()=>outputState==='ready');
       assert.equal(await out.evaluate(()=>render.meshes),n);
+      if(await p.evaluate(()=>draw.restOpening!==undefined)) {
+        await out.waitForFunction(()=>last[0].companionTime>0);
+        assert.equal(await out.evaluate(()=>last[0].open),await p.evaluate(()=>draw.restOpening));
+        await p.evaluate(()=>{document.getElementById('demo').click();pause(true);seek(75);});
+        await out.waitForFunction(()=>last[0].companionTime===75/config.fps);
+        await p.evaluate(()=>invalidate());
+        await p.waitForFunction(()=>!dirty);
+        assert.equal(await out.evaluate(()=>last[0].companionTime===75/config.fps),true);
+        if(n===105) {
+          const values=await out.evaluate(()=>[last[0].bodyLift,last[0].hairBounce]);
+          const expected=await p.evaluate(()=>config.frames[75].slice(-2));
+          assert.deepEqual(values,expected);
+          console.log('Body and hair follow reached the meeting window',values);
+        }
+        await p.evaluate(()=>stop());
+        console.log('Verified companion animation, neutral mouth and paused meeting output');
+      }
       await menu();
       await p.locator('#modelPick').selectOption('');
       await out.waitForFunction(()=>requested===''&&render.meshes===90);

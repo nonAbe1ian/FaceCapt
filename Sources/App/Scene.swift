@@ -15,6 +15,8 @@ final class Scene: NSObject, NSWindowDelegate, NSMenuItemValidation {
     private var animation:Timer?
     private var switchTimer:Timer?
     private var moodTimer:Timer?
+    private var companionTimer:Timer?
+    private var companionEpoch=0.0
     private var blend=ArmMotion()
     private var blendStart=0.0,blendTime=0.0
     private var handTransition:Pose?
@@ -127,7 +129,7 @@ final class Scene: NSObject, NSWindowDelegate, NSMenuItemValidation {
     }
 
     deinit {
-        animation?.invalidate();switchTimer?.invalidate();moodTimer?.invalidate()
+        animation?.invalidate();switchTimer?.invalidate();moodTimer?.invalidate();companionTimer?.invalidate()
         camera?.stop()
         output?.stop()
         observers.forEach(NotificationCenter.default.removeObserver)
@@ -363,8 +365,33 @@ final class Scene: NSObject, NSWindowDelegate, NSMenuItemValidation {
     private func inputPose(_ raw:Pose) -> Pose {
         panel.mode == .tracking ? raw.adjustingExpressionSensitivity(workspace.moods.sensitivity):raw
     }
+    private func configureCompanion() {
+        companionTimer?.invalidate();companionTimer=nil
+        companionEpoch=CACurrentMediaTime()
+        guard workspace.portrait.engine.companionRestOpening != nil else {return}
+        let timer=Timer(timeInterval:1.0/24,repeats:true) { [weak self] tick in
+            guard let self else {tick.invalidate();return}
+            guard self.camera==nil,self.panel.mode == .idle,self.moodTimer==nil,
+                  self.switchTimer==nil,!self.window.isMiniaturized,
+                  self.output != nil || self.window.occlusionState.contains(.visible) else {return}
+            self.reapply(Pose())
+        }
+        timer.tolerance=0.002
+        companionTimer=timer
+        RunLoop.main.add(timer,forMode:.common)
+    }
     private func outputPose(_ raw:Pose) -> Pose {
-        var p=workspace.gestures.apply(workspace.settings.mix.apply(to:inputPose(raw)),live:camera != nil)
+        var base=inputPose(raw)
+        if let open=workspace.portrait.engine.companionRestOpening {
+            let time=max(0,CACurrentMediaTime()-companionEpoch)
+            if camera==nil && panel.mode == .idle {
+                base=Pose.companionStandby(seconds:time,restOpening:open)
+            } else {
+                // A paused demo must remain frame-exact, including the pet.
+                base.companionTime=panel.mode == .demo ? Double(demoFrame)/Double(Demo.framesPerSecond):time
+            }
+        }
+        var p=workspace.gestures.apply(workspace.settings.mix.apply(to:base),live:camera != nil)
         if let t=handTransition {for a in Axis.hands {p[a]=t[a]}}
         return workspace.moods.motion.apply(to:p,now:CACurrentMediaTime(),live:camera != nil)
     }
@@ -381,7 +408,8 @@ final class Scene: NSObject, NSWindowDelegate, NSMenuItemValidation {
         let pose=outputPose(raw)
         let shouldDraw:Bool
         if let prev=lastRender {
-            shouldDraw=Axis.allCases.contains { a in
+            let vertical=abs(pose.bodyLift-prev.bodyLift)>0.002 || abs(pose.hairBounce-prev.hairBounce)>0.002
+            shouldDraw=vertical || pose.companionTime != prev.companionTime || Axis.allCases.contains { a in
                 let tolerance:Double
                 switch a {
                 case .yaw,.pitch,.roll: tolerance=0.045
@@ -413,9 +441,10 @@ final class Scene: NSObject, NSWindowDelegate, NSMenuItemValidation {
         panel.trace.overrideSign=false;workspace.gestures.diagnostic=HandDiagnostics()
         workspace.gestures.live=false
         if !preserveBinding {workspace.gestures.clear()}
-        render(workspace.moods.motion.apply(to:Pose(),now:CACurrentMediaTime()))
-        lastRender=nil; lastInput=nil; lastMeters=0
         panel.mode = .idle
+        if workspace.portrait.engine.companionRestOpening != nil {reapply(Pose())}
+        else {render(workspace.moods.motion.apply(to:Pose(),now:CACurrentMediaTime()))}
+        lastRender=nil; lastInput=nil; lastMeters=0
     }
 }
 
@@ -525,7 +554,10 @@ extension Scene {
         let title=local.map{String($0.lastPathComponent.dropLast(".model3.json".count))}
         let restart=output != nil
         if restart {stopOutput()}
+        let previousCompanion=workspace.portrait.engine.companionRestOpening != nil
         workspace.portrait.engine=candidate
+        configureCompanion()
+        if previousCompanion || candidate.companionRestOpening != nil {reapply(lastInput ?? Pose())}
         modelURL=local
         window.title="FaceCapt · "+(title ?? "达妮娅")
         workspace.portrait.setAccessibilityLabel((title ?? "达妮娅")+"，二维角色画面")
